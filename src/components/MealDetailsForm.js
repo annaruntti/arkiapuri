@@ -17,6 +17,8 @@ import Button from './Button'
 import CollapsibleFormSection from './CollapsibleFormSection'
 import CustomText from './CustomText'
 import PublishToOpenCatalogButton from './PublishToOpenCatalogButton'
+import { buttonStyles } from '../styles/formStyles'
+import { useResponsiveDimensions } from '../utils/responsive'
 import EditableField from './EditableField'
 import FormDateField from './FormDateField'
 import MealCategorySelector from './MealCategorySelector'
@@ -47,7 +49,10 @@ const MealDetailsForm = ({
     onSave,
     onServingsChange,
     showPublishToCatalog = true,
+    activeTab,
+    onActiveTabChange,
 }) => {
+    const { isTablet } = useResponsiveDimensions()
     const showNutrition = useShowNutrition()
     const servings = normalizeServings(
         editedValues.servings ?? meal.servings
@@ -126,6 +131,8 @@ const MealDetailsForm = ({
                 recipeSteps={editedValues.recipeSteps}
                 mealId={meal?._id}
                 visible={visible}
+                activeTab={activeTab}
+                onActiveTabChange={onActiveTabChange}
                 onOpenFoodItem={onOpenFoodItem}
                 onAddToShoppingList={onAddToShoppingList}
                 onAddToPantry={onAddToPantry}
@@ -158,9 +165,9 @@ const MealDetailsForm = ({
                         <EditableField
                             field="name"
                             label="Nimi"
-                            value={meal.name}
+                            value={editedValues.name ?? meal.name}
                             isEditing={editableFields.name}
-                            editedValue={editedValues.name}
+                            editedValue={editedValues.name ?? meal.name}
                             onToggleEdit={() => onToggleEdit('name')}
                             onChange={(text) => onChange('name', text)}
                         />
@@ -271,23 +278,34 @@ const MealDetailsForm = ({
                             onRemove={onRemoveFoodItem}
                         />
 
-                        <View style={styles.buttonContainer}>
+                        <View
+                            style={
+                                isTablet
+                                    ? buttonStyles.actionsRow
+                                    : styles.buttonContainer
+                            }
+                        >
+                            <Button
+                                title="Tallenna muutokset"
+                                onPress={onSave}
+                                style={
+                                    isTablet
+                                        ? buttonStyles.contentButton
+                                        : styles.fullWidthButton
+                                }
+                            />
                             {showPublishToCatalog ? (
                                 <PublishToOpenCatalogButton
                                     kind="meal"
                                     type="SECONDARY"
                                     itemId={meal?._id}
-                                    style={[
-                                        styles.saveButton,
-                                        styles.publishButtonSpacing,
-                                    ]}
+                                    style={
+                                        isTablet
+                                            ? buttonStyles.contentButton
+                                            : styles.fullWidthButton
+                                    }
                                 />
                             ) : null}
-                            <Button
-                                title="Tallenna muutokset"
-                                onPress={onSave}
-                                style={styles.saveButton}
-                            />
                         </View>
                     </View>
                 }
@@ -358,18 +376,11 @@ const styles = StyleSheet.create({
         marginTop: 20,
         marginBottom: 20,
         alignItems: 'center',
-    },
-    saveButton: {
-        backgroundColor: '#AE9CFC',
-        borderRadius: 25,
-        paddingVertical: 10,
-        paddingHorizontal: 20,
-        minWidth: 200,
         width: '100%',
+        gap: 12,
     },
-    publishButtonSpacing: {
-        marginBottom: 12,
-        backgroundColor: undefined,
+    fullWidthButton: {
+        width: '100%',
     },
 })
 

@@ -79,6 +79,7 @@ const MealItemDetail = ({
     const [editedValues, setEditedValues] = useState({})
     const [showFoodItemForm, setShowFoodItemForm] = useState(false)
     const [selectedFoodItem, setSelectedFoodItem] = useState(null)
+    const [mealTab, setMealTab] = useState('ingredients')
     const [foodItemsWithAvailability, setFoodItemsWithAvailability] = useState(
         []
     )
@@ -109,7 +110,7 @@ const MealItemDetail = ({
     })
 
     useEffect(() => {
-        if (!meal) return
+        if (!meal || !visible) return
 
         const foodItems = [...(meal.foodItems || [])]
         setEditedValues({
@@ -118,21 +119,37 @@ const MealItemDetail = ({
             foodItems,
             recipeSteps: resolveRecipeSteps(meal.recipeSteps, meal.recipe),
         })
+        setEditableFields({})
+        setShowFoodItemForm(false)
+        setSelectedFoodItem(null)
+        setMealTab('ingredients')
         refreshAvailability(foodItems)
         fetchShoppingLists()
-    }, [meal])
+        // Only re-hydrate when opening a meal / switching meals — not when the
+        // parent replaces the meal object reference during an in-progress edit.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [meal?._id, visible])
 
     const toggleEdit = (field) => {
         setEditableFields((prev) => {
             const isEditing = !prev[field]
             if (isEditing) {
-                setEditedValues((values) => ({
-                    ...values,
-                    [field]:
-                        field === 'difficultyLevel'
-                            ? meal.difficultyLevel || 'medium'
-                            : meal[field],
-                }))
+                // Keep any in-progress edits; only fall back to the original meal.
+                setEditedValues((values) => {
+                    const current = values[field]
+                    const hasCurrent =
+                        current !== undefined &&
+                        current !== null &&
+                        current !== ''
+                    return {
+                        ...values,
+                        [field]: hasCurrent
+                            ? current
+                            : field === 'difficultyLevel'
+                              ? meal.difficultyLevel || 'medium'
+                              : meal[field],
+                    }
+                })
             }
             return {
                 ...prev,
@@ -196,10 +213,17 @@ const MealItemDetail = ({
 
     const addFoodItemToMeal = (item) => {
         const normalized = normalizeMealFoodItem(item)
-        const nextFoodItems = [...(editedValues.foodItems || []), normalized]
-        setFoodItems(nextFoodItems)
+        setEditedValues((prev) => {
+            const nextFoodItems = [...(prev.foodItems || []), normalized]
+            refreshAvailability(nextFoodItems)
+            return {
+                ...prev,
+                foodItems: nextFoodItems,
+            }
+        })
+        // Return to Muokkaa so Save is visible after adding ingredients.
+        setMealTab('details')
         setShowFoodItemForm(false)
-        refreshAvailability(nextFoodItems)
     }
 
     const handleRemoveFoodItem = (index) => {
@@ -339,6 +363,12 @@ const MealItemDetail = ({
             onClose()
         } catch (error) {
             console.error('Error saving updates:', error)
+            Alert.alert(
+                'Virhe',
+                error?.response?.data?.message ||
+                    error?.message ||
+                    'Aterian tallennus epäonnistui'
+            )
         }
     }
 
@@ -431,7 +461,10 @@ const MealItemDetail = ({
                 onPlannedEatingDatesChange={(dates) =>
                     handleChange('plannedEatingDates', dates)
                 }
-                onAddFoodItem={() => setShowFoodItemForm(true)}
+                onAddFoodItem={() => {
+                    setMealTab('details')
+                    setShowFoodItemForm(true)
+                }}
                 onOpenFoodItem={handleOpenFoodItem}
                 onRemoveFoodItem={handleRemoveFoodItem}
                 onAddToShoppingList={requestAddToShoppingList}
@@ -442,6 +475,8 @@ const MealItemDetail = ({
                 onServingsChange={handleServingsChange}
                 onSave={handleSave}
                 showPublishToCatalog={showPublishToCatalog}
+                activeTab={mealTab}
+                onActiveTabChange={setMealTab}
             />
         </ScrollView>
     )

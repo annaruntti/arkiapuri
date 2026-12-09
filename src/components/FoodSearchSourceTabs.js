@@ -5,6 +5,7 @@ export const FOOD_SEARCH_TABS = {
     ALL: 'all',
     LOCAL: 'local',
     OPEN_FOOD_FACTS: 'openfoodfacts',
+    SPICES: 'spices',
 }
 
 /**
@@ -15,6 +16,7 @@ const FoodSearchSourceTabs = ({
     onChange,
     localCount = 0,
     openFoodFactsCount = 0,
+    spiceCount = 0,
 }) => (
     <View style={styles.tabContainer}>
         <TouchableOpacity
@@ -30,7 +32,7 @@ const FoodSearchSourceTabs = ({
                     activeTab === FOOD_SEARCH_TABS.ALL && styles.activeTabText,
                 ]}
             >
-                {`Kaikki (${localCount + openFoodFactsCount})`}
+                {`Kaikki (${localCount + spiceCount + openFoodFactsCount})`}
             </CustomText>
         </TouchableOpacity>
         <TouchableOpacity
@@ -48,6 +50,23 @@ const FoodSearchSourceTabs = ({
                 ]}
             >
                 {`Omat (${localCount})`}
+            </CustomText>
+        </TouchableOpacity>
+        <TouchableOpacity
+            style={[
+                styles.tab,
+                activeTab === FOOD_SEARCH_TABS.SPICES && styles.activeTab,
+            ]}
+            onPress={() => onChange(FOOD_SEARCH_TABS.SPICES)}
+        >
+            <CustomText
+                style={[
+                    styles.tabText,
+                    activeTab === FOOD_SEARCH_TABS.SPICES &&
+                        styles.activeTabText,
+                ]}
+            >
+                {`Mausteet (${spiceCount})`}
             </CustomText>
         </TouchableOpacity>
         <TouchableOpacity

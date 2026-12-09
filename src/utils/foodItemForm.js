@@ -1,5 +1,6 @@
 import { processFormCategories } from './foodCategories'
 import { buildNutritionFromFormData } from './nutritionFields'
+import { ensureSpiceCategory, isSpiceItem } from './spiceItem'
 
 /**
  * Build the food-item form payload from RHF data + optional multi-location qty.
@@ -16,10 +17,18 @@ export const buildFoodItemFormPayload = ({
     const processedCategories = processFormCategories(data.category)
     const nutrition = buildNutritionFromFormData(data)
 
+    const category =
+        data.isFood === false
+            ? []
+            : ensureSpiceCategory(processedCategories, Boolean(data.isSpice))
     const formData = {
         name: data.name,
         isFood: data.isFood !== false,
-        category: data.isFood === false ? [] : processedCategories,
+        isSpice:
+            data.isFood === false
+                ? false
+                : Boolean(data.isSpice) || isSpiceItem({ category }),
+        category,
         unit: data.unit,
         price: parseFloat(data.price) || 0,
         calories:
@@ -52,6 +61,7 @@ export const buildFoodItemFormPayload = ({
 export const toCatalogFoodItemPayload = (formData) => ({
     name: formData.name,
     isFood: formData.isFood,
+    isSpice: formData.isSpice,
     category: formData.category,
     unit: formData.unit,
     price: formData.price,

@@ -8,10 +8,9 @@ import storage from '../utils/storage'
 import {
     EATING_BEFORE_COOKING_MESSAGE,
     isAnyDateBeforeCooking,
-    toStoredMealDate,
     toStoredMealDates,
 } from '../utils/mealDates'
-import { parseMealCategories } from '../utils/mealUtils'
+import { submitMealUpdate } from '../utils/mealUpdateSubmit'
 
 /**
  * Custom hook for managing meal calendar operations
@@ -228,60 +227,37 @@ export const useMealCalendar = ({ onRequireLogin }) => {
 
             const token = await getAuthTokenOrPrompt('sync')
             if (!token) return false
-
-            const cleanedMeal = {
-                name: updatedMeal.name,
-                recipe: updatedMeal.recipe,
-                recipeSteps: Array.isArray(updatedMeal.recipeSteps)
-                    ? updatedMeal.recipeSteps
-                    : [],
-                difficultyLevel: updatedMeal.difficultyLevel,
-                cookingTime: updatedMeal.cookingTime,
-                defaultRoles: updatedMeal.defaultRoles,
-                mealCategory: parseMealCategories(updatedMeal.mealCategory, []),
-                plannedCookingDate: toStoredMealDate(
-                    updatedMeal.plannedCookingDate
-                ),
-                plannedEatingDates: toStoredMealDates(
-                    updatedMeal.plannedEatingDates
-                ),
-                servings: updatedMeal.servings,
-                foodItems: Array.isArray(updatedMeal.foodItems)
-                    ? updatedMeal.foodItems.map((item) =>
-                          typeof item === 'object'
-                              ? {
-                                    foodId: item.foodId || item._id,
-                                    quantity: item.quantity,
-                                    unit: item.unit,
-                                }
-                              : item
-                      )
-                    : [],
-            }
-
-            if (updatedMeal.image?.url) {
-                cleanedMeal.image = updatedMeal.image
-            }
-
-            const response = await axios.put(
-                getServerUrl(`/meals/${mealId}`),
-                cleanedMeal,
-                {
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                        'Content-Type': 'application/json',
-                    },
-                }
-            )
-
-            if (response.data.success) {
-                refreshCallback()
+            if (token === 'guest') {
+                refreshCallback?.()
                 return true
             }
+
+            // Use the same resolve + PUT path as MealsScreen so newly added
+            // ingredients (without a persisted foodId yet) are find-or-created.
+            const result = await submitMealUpdate(mealId, updatedMeal)
+            if (result.ok) {
+                setSelectedMeal((prev) =>
+                    prev && String(prev._id) === String(mealId)
+                        ? result.meal
+                        : prev
+                )
+                refreshCallback?.()
+                return true
+            }
+
+            Alert.alert(
+                'Virhe',
+                result.message || 'Aterian päivittäminen epäonnistui'
+            )
             return false
         } catch (error) {
             console.error('Error updating meal:', error)
-            Alert.alert('Virhe', 'Aterian päivittäminen epäonnistui')
+            Alert.alert(
+                'Virhe',
+                error?.response?.data?.message ||
+                    error?.message ||
+                    'Aterian päivittäminen epäonnistui'
+            )
             return false
         }
     }

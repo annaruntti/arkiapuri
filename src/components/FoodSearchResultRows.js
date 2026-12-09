@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import CustomText from './CustomText'
 import ListItem from './ListItem'
+import { isSpiceItem } from '../utils/spiceItem'
 
 const getGradeColor = (grade) => {
     const colors = {
@@ -34,21 +35,29 @@ export const FoodSearchLocalRow = ({
         showNutrition && item.calories && item.calories > 0
             ? String(`${item.calories} kcal`)
             : null
+    const spice = isSpiceItem(item)
+    const subtitleParts = [
+        categoryText,
+        spice ? 'Mauste' : null,
+        calorieText,
+    ].filter(Boolean)
 
     return (
         <ListItem
             variant="row"
             title={String(item.name || 'Nimetön tuote').trim()}
-            subtitle={
-                calorieText
-                    ? `${categoryText} · ${calorieText}`
-                    : categoryText
-            }
+            subtitle={subtitleParts.join(' · ')}
             onPress={!allowDuplicates && isAdded ? undefined : onPress}
             style={[styles.searchItem, isAdded && styles.addedItem]}
             trailing={
                 <View style={styles.itemRight}>
-                    <CustomText style={styles.sourceLabel}>Oma</CustomText>
+                    <CustomText style={styles.sourceLabel}>
+                        {spice
+                            ? item.source === 'catalog'
+                                ? 'Mauste'
+                                : 'Oma mauste'
+                            : 'Oma'}
+                    </CustomText>
                     {isAdded ? (
                         <Ionicons
                             name="checkmark-circle"

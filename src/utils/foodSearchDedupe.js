@@ -109,13 +109,16 @@ export const normalizeOpenFoodFactsSearchResults = (products = []) =>
 export const getFoodSearchTabResults = (
     activeTab,
     localItems = [],
-    openFoodFactsItems = []
+    openFoodFactsItems = [],
+    spiceItems = []
 ) => {
     switch (activeTab) {
         case 'local':
             return dedupeFoodItems(localItems)
         case 'openfoodfacts':
             return dedupeFoodItems(openFoodFactsItems)
+        case 'spices':
+            return dedupeFoodItems(spiceItems)
         default: {
             const seenNames = new Set()
             const seenKeys = new Set()
@@ -125,6 +128,18 @@ export const getFoodSearchTabResults = (
                 const normalizedName = normalizeItemName(item.name)
                 const key =
                     getItemIdentity(item) || `local-${normalizedName}`
+
+                if (!seenNames.has(normalizedName) && !seenKeys.has(key)) {
+                    seenNames.add(normalizedName)
+                    seenKeys.add(key)
+                    deduped.push(item)
+                }
+            })
+
+            spiceItems.forEach((item) => {
+                const normalizedName = normalizeItemName(item.name)
+                const key =
+                    getItemIdentity(item) || `spice-${normalizedName}`
 
                 if (!seenNames.has(normalizedName) && !seenKeys.has(key)) {
                     seenNames.add(normalizedName)

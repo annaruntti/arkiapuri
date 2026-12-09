@@ -34,11 +34,18 @@ export const resolveCatalogFoodId = (item) => {
     if (!item) return ''
     const raw = item.foodId
     if (raw && typeof raw === 'object') {
-        return String(raw._id || raw.id || '')
+        // Populated FoodItem doc, or a raw ObjectId-like value.
+        const fromNested = resolveEntityKey(raw)
+        if (fromNested) return fromNested
+        if (typeof raw.toHexString === 'function') {
+            return raw.toHexString()
+        }
+        if (typeof raw.toString === 'function') {
+            const asString = raw.toString()
+            if (asString && asString !== '[object Object]') return asString
+        }
+        return ''
     }
     if (raw) return String(raw)
-    if (item._id && typeof item._id === 'object') {
-        return String(item._id._id || item._id.id || '')
-    }
-    return item._id ? String(item._id) : ''
+    return resolveEntityKey(item._id) || (item._id ? String(item._id) : '')
 }

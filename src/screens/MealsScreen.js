@@ -263,6 +263,11 @@ const MealsScreen = ({ route, navigation }) => {
                         meal._id === mealId ? result.meal : meal
                     )
                 )
+                setSelectedMeal((prev) =>
+                    prev && String(prev._id) === String(mealId)
+                        ? result.meal
+                        : prev
+                )
                 return true
             }
 

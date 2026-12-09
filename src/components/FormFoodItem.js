@@ -184,91 +184,85 @@ const FormFoodItem = forwardRef(
                     quantities,
                 })
 
-                if (
-                    (location === 'meal' || location === 'shopping-list') &&
-                    !(isPlatformAdmin && publishAfterCreateRef.current)
-                ) {
+                const catalogPayload = toCatalogFoodItemPayload(formData)
+                const token = await storage.getItem('userToken')
+
+                // Meal/shopping-list drafts still need a persisted FoodItem id so
+                // later meal PUT does not drop rows without foodId.
+                if (!token) {
                     onSubmit(formData)
-                    // Form reset and closing handled by parent component
+                    return
+                }
+
+                const response = await axios.post(
+                    getServerUrl('/food-items/find-or-create'),
+                    catalogPayload,
+                    {
+                        headers: {
+                            Authorization: `Bearer ${token}`,
+                        },
+                    }
+                )
+
+                if (response.data.success) {
+                    const createdFoodItem = response.data.foodItem
+                    let finalFoodItem = createdFoodItem
+                    if (foodItemImage) {
+                        try {
+                            finalFoodItem = await uploadFoodItemImage(
+                                createdFoodItem._id,
+                                foodItemImage
+                            )
+                        } catch (imageError) {
+                            console.error(
+                                'Error uploading food item image:',
+                                imageError
+                            )
+                            Alert.alert(
+                                'Warning',
+                                'Food item created but image upload failed: ' +
+                                    imageError.message
+                            )
+                        }
+                    }
+
+                    if (
+                        publishAfterCreateRef.current &&
+                        finalFoodItem?._id
+                    ) {
+                        try {
+                            await publishFoodItemToOpenCatalog(
+                                finalFoodItem._id
+                            )
+                            alertPublishSuccess('food')
+                        } catch (publishError) {
+                            alertPublishError(publishError)
+                        } finally {
+                            publishAfterCreateRef.current = false
+                        }
+                    }
+
+                    onSubmit({
+                        ...finalFoodItem,
+                        quantity: formData.quantity,
+                        unit: formData.unit,
+                        expirationDate: formData.expirationDate,
+                        expirationDateSetByUser:
+                            formData.expirationDateSetByUser,
+                    })
+                    reset()
+                    setQuantities({
+                        meal: '',
+                        'shopping-list': '',
+                        pantry: '',
+                    })
+                    setSelectedLocations(['meal'])
+                    setFoodItemImage(null)
                 } else {
-                    const catalogPayload = toCatalogFoodItemPayload(formData)
-
-                    const token = await storage.getItem('userToken')
-                    if (!token) {
-                        onSubmit(formData)
-                        return
-                    }
-
-                    const response = await axios.post(
-                        getServerUrl('/food-items/find-or-create'),
-                        catalogPayload,
-                        {
-                            headers: {
-                                Authorization: `Bearer ${token}`,
-                            },
-                        }
+                    Alert.alert(
+                        'Virhe',
+                        'Raaka-aineen lisääminen epäonnistui'
                     )
-
-                    if (response.data.success) {
-                        const createdFoodItem = response.data.foodItem
-                        let finalFoodItem = createdFoodItem
-                        if (foodItemImage) {
-                            try {
-                                finalFoodItem = await uploadFoodItemImage(
-                                    createdFoodItem._id,
-                                    foodItemImage
-                                )
-                            } catch (imageError) {
-                                console.error(
-                                    'Error uploading food item image:',
-                                    imageError
-                                )
-                                Alert.alert(
-                                    'Warning',
-                                    'Food item created but image upload failed: ' +
-                                        imageError.message
-                                )
-                            }
-                        }
-
-                        if (
-                            publishAfterCreateRef.current &&
-                            finalFoodItem?._id
-                        ) {
-                            try {
-                                await publishFoodItemToOpenCatalog(
-                                    finalFoodItem._id
-                                )
-                                alertPublishSuccess('food')
-                            } catch (publishError) {
-                                alertPublishError(publishError)
-                            } finally {
-                                publishAfterCreateRef.current = false
-                            }
-                        }
-
-                        onSubmit({
-                            ...finalFoodItem,
-                            quantity: formData.quantity,
-                            unit: formData.unit,
-                            expirationDate: formData.expirationDate,
-                            expirationDateSetByUser:
-                                formData.expirationDateSetByUser,
-                        })
-                        reset()
-                        setQuantities({
-                            meal: '',
-                            'shopping-list': '',
-                            pantry: '',
-                        })
-                        setSelectedLocations(['meal'])
-                        setFoodItemImage(null)
-                    } else {
-                        Alert.alert(
-                            'Virhe',
-                            'Raaka-aineen lisääminen epäonnistui'
-                        )
-                    }
                 }
             } catch (error) {
                 console.error('Error submitting form:', error)

@@ -7,6 +7,7 @@ import Button from './Button'
 import CustomText from './CustomText'
 import FormFoodItem from './FormFoodItem'
 import MealFormSelectedIngredient from './MealFormSelectedIngredient'
+import MealFormSpiceSection from './MealFormSpiceSection'
 import UnifiedFoodSearch from './UnifiedFoodSearch'
 
 /**
@@ -35,6 +36,11 @@ const MealFormIngredientsSection = ({
             location="meal"
             allowDuplicates={true}
             servings={servings}
+        />
+        <MealFormSpiceSection
+            selectedFoodItems={foodItems}
+            servings={servings}
+            onSelectItem={onSelectItem}
         />
         {formErrors.foodItems ? (
             <View

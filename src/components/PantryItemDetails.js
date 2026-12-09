@@ -35,6 +35,7 @@ import FormDateField from './FormDateField'
 import PantryItemOffSection from './PantryItemOffSection'
 import PublishToOpenCatalogButton from './PublishToOpenCatalogButton'
 import ResponsiveModal from './ResponsiveModal'
+import { buttonStyles } from '../styles/formStyles'
 
 const EMPTY_LOCATIONS = []
 const categories = getCategoryTree()
@@ -56,7 +57,6 @@ const PantryItemDetails = ({
 }) => {
     const [editableFields, setEditableFields] = useState({})
     const [editedValues, setEditedValues] = useState({})
-    const [baselineValues, setBaselineValues] = useState(null)
     const [isUploadingImage, setIsUploadingImage] = useState(false)
     const showNutrition = useShowNutrition()
 
@@ -79,7 +79,6 @@ const PantryItemDetails = ({
                 : null,
         }
         setEditedValues(next)
-        setBaselineValues(next)
         setEditableFields({})
     }, [item, itemKey, locations])
 
@@ -151,45 +150,6 @@ const PantryItemDetails = ({
         }))
     }
 
-    const categoriesEqual = (a = [], b = []) => {
-        const normalize = (list) =>
-            list
-                .map((entry) => toCategoryDisplayName(entry))
-                .filter(Boolean)
-                .slice()
-                .sort()
-                .join('\0')
-        return normalize(a) === normalize(b)
-    }
-
-    const expirationEqual = (a, b) => {
-        const toKey = (value) => {
-            if (!value) return ''
-            const date = value instanceof Date ? value : new Date(value)
-            return Number.isNaN(date.getTime()) ? String(value) : date.toISOString()
-        }
-        return toKey(a) === toKey(b)
-    }
-
-    const hasChanges =
-        Boolean(baselineValues) &&
-        (String(editedValues.name ?? '') !== String(baselineValues.name ?? '') ||
-            String(editedValues.quantity ?? '') !==
-                String(baselineValues.quantity ?? '') ||
-            String(editedValues.unit ?? '') !==
-                String(baselineValues.unit ?? '') ||
-            parsePriceInput(editedValues.price) !==
-                parsePriceInput(baselineValues.price) ||
-            String(editedValues.calories ?? '') !==
-                String(baselineValues.calories ?? '') ||
-            String(editedValues.locationId || '') !==
-                String(baselineValues.locationId || '') ||
-            !categoriesEqual(editedValues.category, baselineValues.category) ||
-            !expirationEqual(
-                editedValues.expirationDate,
-                baselineValues.expirationDate
-            ))
-
     const handleSave = async () => {
         try {
             const categoryIds = (editedValues.category || []).map((name) =>
@@ -210,10 +170,6 @@ const PantryItemDetails = ({
             if (saved === false) return
 
             setEditableFields({})
-            setBaselineValues({
-                ...editedValues,
-                price: parsedPrice,
-            })
         } catch (error) {
             console.error('Error saving updates:', error)
         }
@@ -490,7 +446,12 @@ const PantryItemDetails = ({
                     />
                 ) : null}
 
-                <View style={styles.buttonContainer}>
+                <View style={buttonStyles.actionsRow}>
+                    <Button
+                        title="Tallenna muutokset"
+                        onPress={handleSave}
+                        style={buttonStyles.contentButton}
+                    />
                     {showPublishToCatalog ? (
                         <PublishToOpenCatalogButton
                             kind="food"
@@ -498,17 +459,7 @@ const PantryItemDetails = ({
                             itemId={
                                 item?.foodId?._id || item?.foodId || item?._id
                             }
-                            style={[
-                                styles.actionButton,
-                                hasChanges && styles.actionButtonSpacing,
-                            ]}
-                        />
-                    ) : null}
-                    {hasChanges ? (
-                        <Button
-                            title="Tallenna muutokset"
-                            onPress={handleSave}
-                            style={[styles.actionButton, styles.saveButton]}
+                            style={buttonStyles.contentButton}
                         />
                     ) : null}
                 </View>
@@ -663,26 +614,6 @@ const styles = StyleSheet.create({
         padding: 2,
         minWidth: 50,
         textAlign: 'right',
-    },
-    buttonContainer: {
-        marginTop: 20,
-        marginBottom: 20,
-        alignItems: 'center',
-        width: '100%',
-    },
-    actionButton: {
-        borderRadius: 25,
-        paddingVertical: 10,
-        paddingHorizontal: 20,
-        minWidth: 200,
-        width: '100%',
-    },
-    actionButtonSpacing: {
-        marginBottom: 12,
-    },
-    saveButton: {
-        backgroundColor: '#AE9CFC',
-        marginBottom: 8,
     },
 })
 

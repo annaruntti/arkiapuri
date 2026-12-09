@@ -9,6 +9,7 @@ import { useFocusEffect } from '@react-navigation/native'
 
 import PantryFilterChrome from '../components/PantryFilterChrome'
 import PantryItemsBody from '../components/PantryItemsBody'
+import PantrySpicesSection from '../components/PantrySpicesSection'
 import AddFoodItemPanel from '../components/AddFoodItemPanel'
 import FoodListItemRow from '../components/FoodListItemRow'
 import LoginPromptModal from '../components/LoginPromptModal'
@@ -64,6 +65,7 @@ import {
     submitPantryRemoveIds,
     submitPantryUpdateItem,
 } from '../utils/pantryItemMutationsSubmit'
+import { DEFAULT_SPICE_UNIT, isSpiceItem } from '../utils/spiceItem'
 
 const PantryScreen = ({}) => {
     const { isDesktop } = useResponsiveDimensions()
@@ -98,7 +100,9 @@ const PantryScreen = ({}) => {
         sortId,
         setSortId,
     } = useFilteredItemList({
-        items: filterItemsByLocation(pantryItems, selectedLocationId),
+        items: filterItemsByLocation(pantryItems, selectedLocationId).filter(
+            (item) => !isSpiceItem(item)
+        ),
         postFilter: mergeDuplicatePantryItems,
         groupItems:
             selectedLocationId === ALL_LOCATIONS_ID
@@ -305,6 +309,57 @@ const PantryScreen = ({}) => {
                 }
             },
         })
+    }
+
+    const handleSpicePresenceToggle = async ({
+        spice,
+        present,
+        existingItem,
+    }) => {
+        try {
+            if (present) {
+                const result = await submitPantryAddItem({
+                    itemData: {
+                        ...spice,
+                        quantity: 1,
+                        unit: spice.unit || DEFAULT_SPICE_UNIT,
+                        isSpice: true,
+                    },
+                    selectedLocationId,
+                    pantryLocations,
+                    continueWithoutLogin,
+                })
+                if (result.status === 'need_login') {
+                    showLoginPrompt('save')
+                    return
+                }
+                if (result.status === 'guest') {
+                    setPantryItems((prev) =>
+                        mergeDuplicatePantryItems([
+                            ...prev,
+                            result.guestItem,
+                        ])
+                    )
+                    return
+                }
+                await fetchPantryItems()
+                return
+            }
+            if (!existingItem) return
+            const idsToRemove = getPantryItemIds(existingItem)
+            if (!idsToRemove.length) return
+            const result = await submitPantryRemoveIds(idsToRemove)
+            removeItemsLocally(idsToRemove)
+            if (result.status === 'ok') {
+                await fetchPantryItems()
+            }
+        } catch (error) {
+            console.error('Spice presence toggle failed:', error)
+            Alert.alert(
+                'Virhe',
+                'Mausteen kaappitilan päivitys epäonnistui'
+            )
+        }
     }
 
     const handleUpdateItem = async (itemId, updatedData) => {
@@ -641,6 +696,11 @@ const PantryScreen = ({}) => {
                                     }
                                 />
                             </View>
+                            <PantrySpicesSection
+                                pantryItems={pantryItems}
+                                onToggleSpice={handleSpicePresenceToggle}
+                                disabled={loading}
+                            />
                             <PantryItemsBody
                                 sections={pantryItemSections}
                                 loading={loading}

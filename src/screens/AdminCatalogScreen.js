@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { StyleSheet, Switch, View } from 'react-native'
 import { useFocusEffect } from '@react-navigation/native'
 import axios from 'axios'
 import CustomText from '../components/CustomText'
@@ -22,6 +22,7 @@ import {
 } from '../utils/publishToOpenCatalog'
 import { useResponsiveDimensions } from '../utils/responsive'
 import { showAlert } from '../utils/showAlert'
+import { isSpiceItem } from '../utils/spiceItem'
 import storage from '../utils/storage'
 
 const parseCatalogRoles = (value) => {
@@ -68,6 +69,7 @@ const AdminCatalogScreen = () => {
     const [selectedFood, setSelectedFood] = useState(null)
     const [foodDetailVisible, setFoodDetailVisible] = useState(false)
     const [detailFromCatalog, setDetailFromCatalog] = useState(false)
+    const [spicesOnly, setSpicesOnly] = useState(false)
 
     useEffect(() => {
         const timeoutId = setTimeout(() => {
@@ -85,27 +87,48 @@ const AdminCatalogScreen = () => {
         try {
             setLoading(true)
             const headers = await authHeaders()
-            const q = debouncedQuery
-                ? `?q=${encodeURIComponent(debouncedQuery)}`
-                : ''
+            const params = new URLSearchParams()
+            if (debouncedQuery) params.set('q', debouncedQuery)
+            if (spicesOnly && (tab === 'foods' || tab === 'published')) {
+                params.set('isSpice', 'true')
+            }
+            const qs = params.toString() ? `?${params.toString()}` : ''
             if (tab === 'foods') {
                 const response = await axios.get(
-                    getServerUrl(`/admin/food-items${q}`),
+                    getServerUrl(`/admin/food-items${qs}`),
                     { headers }
                 )
-                setItems(response.data.foodItems || [])
+                const foods = response.data.foodItems || []
+                setItems(
+                    spicesOnly
+                        ? foods.filter((item) => isSpiceItem(item))
+                        : foods
+                )
             } else if (tab === 'meals') {
                 const response = await axios.get(
-                    getServerUrl(`/admin/meals${q}`),
+                    getServerUrl(`/admin/meals${qs}`),
                     { headers }
                 )
                 setItems(response.data.meals || [])
             } else {
+                const foodQs = new URLSearchParams()
+                if (debouncedQuery) foodQs.set('q', debouncedQuery)
+                if (spicesOnly) foodQs.set('isSpice', 'true')
+                const foodQuery = foodQs.toString()
+                    ? `?${foodQs.toString()}`
+                    : ''
+                const mealQs = debouncedQuery
+                    ? `?q=${encodeURIComponent(debouncedQuery)}`
+                    : ''
                 const [foods, meals] = await Promise.all([
-                    axios.get(getServerUrl(`/catalog/food-items${q}`), {
+                    axios.get(getServerUrl(`/catalog/food-items${foodQuery}`), {
                         headers,
                     }),
-                    axios.get(getServerUrl(`/catalog/meals${q}`), { headers }),
+                    spicesOnly
+                        ? Promise.resolve({ data: { meals: [] } })
+                        : axios.get(getServerUrl(`/catalog/meals${mealQs}`), {
+                              headers,
+                          }),
                 ])
                 setItems([
                     ...(foods.data.foodItems || []).map((item) => ({
@@ -127,7 +150,7 @@ const AdminCatalogScreen = () => {
         } finally {
             setLoading(false)
         }
-    }, [tab, debouncedQuery])
+    }, [tab, debouncedQuery, spicesOnly])
 
     useFocusEffect(
         useCallback(() => {
@@ -293,6 +316,7 @@ const AdminCatalogScreen = () => {
                 updated = await updateOpenCatalogFoodItem(itemId, {
                     name: updatedData.name,
                     category: updatedData.category,
+                    isSpice: updatedData.isSpice ?? isSpiceItem(updatedData),
                     unit: updatedData.unit,
                     price: updatedData.price,
                     calories: updatedData.calories,
@@ -305,6 +329,8 @@ const AdminCatalogScreen = () => {
                     {
                         name: updatedData.name,
                         category: updatedData.category,
+                        isSpice:
+                            updatedData.isSpice ?? isSpiceItem(updatedData),
                         unit: updatedData.unit,
                         price: updatedData.price,
                         calories: updatedData.calories,
@@ -530,6 +556,24 @@ const AdminCatalogScreen = () => {
                                         resultsText="Löytyi {count} kohdetta"
                                         noResultsText="Kohteita ei löytynyt"
                                     />
+                                    {tab !== 'meals' ? (
+                                        <View style={styles.spiceFilterRow}>
+                                            <CustomText style={styles.spiceFilterLabel}>
+                                                Vain mausteet
+                                            </CustomText>
+                                            <Switch
+                                                value={spicesOnly}
+                                                onValueChange={setSpicesOnly}
+                                                trackColor={{
+                                                    false: '#D1D5DB',
+                                                    true: '#AE9CFC',
+                                                }}
+                                                activeTrackColor="#AE9CFC"
+                                                activeThumbColor="#5844BB"
+                                                thumbColor="#f4f3f4"
+                                            />
+                                        </View>
+                                    ) : null}
                                 </View>
                             }
                         >
@@ -559,6 +603,18 @@ const AdminCatalogScreen = () => {
 }
 
 const styles = StyleSheet.create({
+    spiceFilterRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        marginTop: 10,
+        paddingHorizontal: 4,
+    },
+    spiceFilterLabel: {
+        fontSize: 14,
+        color: '#333',
+        fontWeight: '600',
+    },
     page: {
         flex: 1,
         backgroundColor: '#f9fafb',

@@ -3,6 +3,7 @@ import { normalizeCategoryArray } from './foodCategory'
 import { isPersistedFoodItemId, resolveCatalogFoodId } from './foodItemId'
 import { getServerUrl } from './getServerUrl'
 import { getIngredientQuantity } from './mealFoodItem'
+import { ensureSpiceCategory, isSpiceItem } from './spiceItem'
 import openFoodFactsApi from '../services/openFoodFactsApi'
 
 /**
@@ -15,7 +16,12 @@ export const resolveMealFoodItemRefs = async (foodItems, token) => {
         foodItems.map(async (item) => {
             try {
                 const mealQuantity = getIngredientQuantity(item)
-                const existingId = resolveCatalogFoodId(item)
+                const isCatalogOnly =
+                    item?.source === 'catalog' ||
+                    (item?.globalId && !item?.localId && !item?.foodId)
+                const existingId = isCatalogOnly
+                    ? ''
+                    : resolveCatalogFoodId(item)
                 if (isPersistedFoodItemId(existingId)) {
                     return {
                         foodId: existingId,
@@ -54,12 +60,17 @@ export const resolveMealFoodItemRefs = async (foodItems, token) => {
                     }
                 }
 
+                const spice = isSpiceItem(item)
                 const findOrCreateResponse = await axios.post(
                     getServerUrl('/food-items/find-or-create'),
                     {
                         name: item.name,
                         unit: item.unit || 'kpl',
-                        category: normalizeCategoryArray(item.category),
+                        category: ensureSpiceCategory(
+                            normalizeCategoryArray(item.category),
+                            spice
+                        ),
+                        isSpice: spice,
                         calories: parseInt(item.calories) || 0,
                         price: parseFloat(item.price) || 0,
                     },

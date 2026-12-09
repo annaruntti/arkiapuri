@@ -5,6 +5,7 @@ import {
     UNLOCATED_LOCATION_ID,
     inferLocationIdFromCategories,
 } from './pantryLocations'
+import { ensureSpiceCategory, isSpiceItem } from './spiceItem'
 
 /**
  * Build the pantry POST body, creating a catalog food item when needed.
@@ -22,10 +23,14 @@ export const buildPantryItemPayload = async (
     const catalogId = String(itemData.foodId || itemData._id || '')
     let foodId = isPersistedFoodItemId(catalogId) ? catalogId : null
 
+    const spice = isSpiceItem(itemData)
+    const category = ensureSpiceCategory(itemData.category || [], spice)
+
     if (!foodId) {
         const foodItemResult = await findOrCreateFoodItem({
             name: itemData.name.trim(),
-            category: itemData.category || [],
+            category,
+            isSpice: spice,
             unit: itemData.unit,
             price: Number(itemData.price) || 0,
             calories: Number(itemData.calories) || 0,
@@ -42,7 +47,7 @@ export const buildPantryItemPayload = async (
         selectedLocationId !== UNLOCATED_LOCATION_ID
             ? selectedLocationId
             : inferLocationIdFromCategories(
-                  itemData.category,
+                  category,
                   pantryLocations
               ) || undefined)
 
@@ -51,7 +56,7 @@ export const buildPantryItemPayload = async (
         quantity,
         unit: itemData.unit,
         foodId,
-        category: itemData.category || [],
+        category,
         calories: Number(itemData.calories) || 0,
         price: Number(itemData.price) || 0,
         addedFrom: 'pantry',

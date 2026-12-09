@@ -1,3 +1,5 @@
+import { isPersistedFoodItemId, resolveCatalogFoodId } from './foodItemId'
+
 export const stripCatalogLocationQuantity = (item) => {
     if (!item || typeof item !== 'object') return item
     const { quantity: _quantity, packageQuantity: _packageQuantity, ...rest } =
@@ -103,13 +105,32 @@ export const mergeUpdatedFoodItem = (foodItems, sourceItem, updatedFoodItem) =>
     })
 
 export const prepareMealFoodItemsForSave = (foodItems = []) =>
-    foodItems.map((item) => ({
-        foodId: item.foodId || item._id,
-        quantity: getIngredientQuantity(item),
-        unit: item.unit || 'kpl',
-        name: item.name,
-        category: item.category || [],
-        price: item.price || 0,
-        calories: item.calories || 0,
-        nutrition: item.nutrition,
-    }))
+    foodItems.map((item) => {
+        // Catalog-only rows (GlobalFoodItem) must be find-or-created on save.
+        const isCatalogOnly =
+            item?.source === 'catalog' ||
+            (item?.globalId && !item?.localId && !item?.foodId)
+
+        let foodId
+        if (!isCatalogOnly) {
+            if (item?.localId && isPersistedFoodItemId(String(item.localId))) {
+                foodId = String(item.localId)
+            } else {
+                const resolved = resolveCatalogFoodId(item)
+                foodId = isPersistedFoodItemId(resolved) ? resolved : undefined
+            }
+        }
+
+        return {
+            foodId,
+            quantity: getIngredientQuantity(item),
+            unit: item.unit || 'kpl',
+            name: item.name,
+            category: item.category || [],
+            isSpice: Boolean(item.isSpice),
+            price: item.price || 0,
+            calories: item.calories || 0,
+            nutrition: item.nutrition,
+            source: item.source,
+        }
+    })

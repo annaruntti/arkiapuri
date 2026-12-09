@@ -285,27 +285,27 @@ const FormAddShoppingList = ({ onSubmit, onClose }) => {
                             keyExtractor={(item) => item._id}
                             style={styles.pantryList}
                         />
-                        <View
-                            style={
-                                isTablet
-                                    ? buttonStyles.actionsRow
-                                    : styles.modalButtonGroup
-                            }
-                        >
-                            <Button
-                                title="Takaisin"
-                                onPress={() => setPantryModalVisible(false)}
-                                style={[
-                                    styles.secondaryButton,
-                                    !isTablet && styles.fullWidthButton,
-                                    isTablet && buttonStyles.contentButton,
-                                ]}
-                            />
+                            <View
+                                style={
+                                    isTablet
+                                        ? buttonStyles.actionsRow
+                                        : styles.modalButtonGroup
+                                }
+                            >
                             <Button
                                 title="Lisää valitut"
                                 onPress={addSelectedPantryItems}
                                 style={[
                                     styles.primaryButton,
+                                    !isTablet && styles.fullWidthButton,
+                                    isTablet && buttonStyles.contentButton,
+                                ]}
+                            />
+                            <Button
+                                title="Takaisin"
+                                onPress={() => setPantryModalVisible(false)}
+                                style={[
+                                    styles.secondaryButton,
                                     !isTablet && styles.fullWidthButton,
                                     isTablet && buttonStyles.contentButton,
                                 ]}
@@ -401,6 +401,15 @@ const FormAddShoppingList = ({ onSubmit, onClose }) => {
                             >
                                 <Button
                                     style={[
+                                        styles.primaryButton,
+                                        isTablet && buttonStyles.contentButton,
+                                    ]}
+                                    textStyle={styles.buttonText}
+                                    title="Tallenna ostoslista"
+                                    onPress={handleSubmit(handleSubmitForm)}
+                                />
+                                <Button
+                                    style={[
                                         styles.secondaryButton,
                                         isTablet && buttonStyles.contentButton,
                                     ]}
@@ -411,15 +420,6 @@ const FormAddShoppingList = ({ onSubmit, onClose }) => {
                                             !showInlineFoodForm
                                         )
                                     }
-                                />
-                                <Button
-                                    style={[
-                                        styles.primaryButton,
-                                        isTablet && buttonStyles.contentButton,
-                                    ]}
-                                    textStyle={styles.buttonText}
-                                    title="Tallenna ostoslista"
-                                    onPress={handleSubmit(handleSubmitForm)}
                                 />
                             </View>
                         </View>

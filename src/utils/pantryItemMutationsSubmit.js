@@ -33,6 +33,7 @@ export const buildGuestPantryItem = (
         expirationDateSetByUser: Boolean(itemData.expirationDate),
         foodId: itemData.foodId || itemData._id,
         category: itemData.category || [],
+        isSpice: Boolean(itemData.isSpice),
         calories: Number(itemData.calories) || 0,
         price: Number(itemData.price) || 0,
         image: itemData.image,

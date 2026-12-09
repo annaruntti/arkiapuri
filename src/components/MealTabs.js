@@ -18,19 +18,28 @@ const MealTabs = ({
     recipeSteps = [],
     mealId,
     visible = true,
+    activeTab: activeTabProp,
+    onActiveTabChange,
     onOpenFoodItem,
     onAddToShoppingList,
     onAddToPantry,
     nutritionContent,
     detailsContent,
 }) => {
-    const [activeTab, setActiveTab] = useState('ingredients')
+    const [uncontrolledTab, setUncontrolledTab] = useState('ingredients')
+    const isControlled = activeTabProp !== undefined
+    const activeTab = isControlled ? activeTabProp : uncontrolledTab
+    const setActiveTab = (next) => {
+        if (!isControlled) setUncontrolledTab(next)
+        onActiveTabChange?.(next)
+    }
     const [doneSteps, setDoneSteps] = useState({})
     const steps = normalizeRecipeSteps(resolveRecipeSteps(recipeSteps, recipe))
 
     useEffect(() => {
         setDoneSteps({})
-    }, [mealId, visible])
+        if (!isControlled) setUncontrolledTab('ingredients')
+    }, [mealId, visible, isControlled])
 
     const renderTabContent = () => {
         if (activeTab === 'ingredients') {

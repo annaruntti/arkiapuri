@@ -142,6 +142,7 @@ export const addOrMergeShoppingListItem = async ({
             const foodItemResult = await findOrCreateFoodItem({
                 name: itemData.name,
                 isFood: itemData.isFood !== false,
+                isSpice: Boolean(itemData.isSpice),
                 category: itemData.category || [],
                 unit: itemData.unit || 'kpl',
                 price: itemData.price || 0,

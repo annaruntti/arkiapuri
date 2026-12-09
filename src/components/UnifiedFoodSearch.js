@@ -12,6 +12,12 @@ import MealIngredientQuantityModal from './MealIngredientQuantityModal'
 import BarcodeProductReview from './BarcodeProductReview'
 import { FOOD_SEARCH_TABS } from './FoodSearchSourceTabs'
 import FoodSearchInputPanel from './FoodSearchInputPanel'
+import { fetchSpices } from '../services/spicesApi'
+import {
+    DEFAULT_SPICE_UNIT,
+    ensureSpiceCategory,
+    SPICE_CATEGORY,
+} from '../utils/spiceItem'
 import {
     applyIngredientQuantity,
     stripCatalogLocationQuantity,
@@ -61,6 +67,7 @@ const UnifiedFoodSearch = ({
     const [localFoodItems, setLocalFoodItems] = useState([])
     const [openFoodFactsItems, setOpenFoodFactsItems] = useState([])
     const [filteredLocalItems, setFilteredLocalItems] = useState([])
+    const [spiceItems, setSpiceItems] = useState([])
     const [loading, setLoading] = useState(false)
     const [isListVisible, setIsListVisible] = useState(false)
     const [addedItems, setAddedItems] = useState(new Set())
@@ -111,6 +118,7 @@ const UnifiedFoodSearch = ({
             // Clear previous results to prevent duplicates
             setFilteredLocalItems([])
             setOpenFoodFactsItems([])
+            setSpiceItems([])
             setLoading(true)
             setIsListVisible(true)
             renderTimestampRef.current = Date.now()
@@ -122,6 +130,7 @@ const UnifiedFoodSearch = ({
         } else {
             setFilteredLocalItems([])
             setOpenFoodFactsItems([])
+            setSpiceItems([])
             setIsListVisible(false)
             setLoading(false)
         }
@@ -186,6 +195,29 @@ const UnifiedFoodSearch = ({
             setFilteredLocalItems(
                 filterLocalFoodItemsForQuery(query, localFoodItems)
             )
+
+            try {
+                const spices = await fetchSpices(query)
+                setSpiceItems(
+                    (spices || []).map((spice) => ({
+                        ...spice,
+                        isSpice: true,
+                        category: ensureSpiceCategory(
+                            spice.category || [SPICE_CATEGORY],
+                            true
+                        ),
+                        unit: spice.unit || DEFAULT_SPICE_UNIT,
+                        // Avoid treating GlobalFoodItem ids as personal FoodItem ids.
+                        _id: spice.localId || undefined,
+                        foodId: spice.localId || undefined,
+                        globalId: spice.globalId,
+                        source: spice.source === 'local' ? 'local' : 'catalog',
+                    }))
+                )
+            } catch (spiceError) {
+                console.error('Error searching spices:', spiceError)
+                setSpiceItems([])
+            }
 
             if (activeTab === 'all' || activeTab === 'openfoodfacts') {
                 try {
@@ -502,13 +534,17 @@ const UnifiedFoodSearch = ({
         await addOpenFoodFactsProduct(review.product, details)
     }
 
+    const selectionKeyForItem = (item) =>
+        item?._id || item?.localId || item?.globalId || item?.name
+
     const handleSelectLocalItem = (item) => {
         // For meal context: allow multiple selections but track for visual feedback
         // For other contexts: prevent duplicate selections
-        if (!allowDuplicates && addedItems.has(item._id)) return
+        const selectionKey = selectionKeyForItem(item)
+        if (!allowDuplicates && addedItems.has(selectionKey)) return
 
         // Always track added items for visual feedback (but allow re-selection in meal context)
-        setAddedItems((prev) => new Set(prev).add(item._id))
+        setAddedItems((prev) => new Set(prev).add(selectionKey))
         // A local item hasn't been added to any collection yet — the caller
         // still needs to do that (find-or-create + add).
         emitSelectedItem(item, { alreadyAdded: false })
@@ -533,7 +569,7 @@ const UnifiedFoodSearch = ({
         <FoodSearchLocalRow
             item={item}
             showNutrition={showNutrition}
-            isAdded={addedItems.has(item._id)}
+            isAdded={addedItems.has(selectionKeyForItem(item))}
             allowDuplicates={allowDuplicates}
             onPress={() => handleSelectLocalItem(item)}
         />
@@ -551,7 +587,8 @@ const UnifiedFoodSearch = ({
         getFoodSearchTabResults(
             activeTab,
             filteredLocalItems,
-            openFoodFactsItems
+            openFoodFactsItems,
+            spiceItems
         )
 
     // Memoize the filtered data to prevent unnecessary re-renders
@@ -575,6 +612,7 @@ const UnifiedFoodSearch = ({
     }, [
         filteredLocalItems,
         openFoodFactsItems,
+        spiceItems,
         activeTab,
         searchQuery,
         loading,
@@ -650,6 +688,7 @@ const UnifiedFoodSearch = ({
                     onChangeTab={setActiveTab}
                     localCount={filteredLocalItems.length}
                     openFoodFactsCount={openFoodFactsItems.length}
+                    spiceCount={spiceItems.length}
                     results={memoizedData}
                     renderResult={memoizedRenderItem}
                     resultsKey={`results-${renderTimestampRef.current}`}

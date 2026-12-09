@@ -4,6 +4,7 @@ import { DEFAULT_SERVINGS } from '../utils/mealServings'
 import CustomText from './CustomText'
 import FormFoodItem from './FormFoodItem'
 import GuestWarningBanner from './GuestWarningBanner'
+import MealFormSpiceSection from './MealFormSpiceSection'
 import UnifiedFoodSearch from './UnifiedFoodSearch'
 
 /**
@@ -61,6 +62,12 @@ const AddFoodItemPanel = ({
                     autoOpenScanner={autoOpenScanner}
                     showBarcodeButton={location !== 'shopping-list'}
                 />
+                {location === 'meal' && !askingMealQuantity ? (
+                    <MealFormSpiceSection
+                        servings={servings}
+                        onSelectItem={onSelectItem}
+                    />
+                ) : null}
             </View>
 
             {location === 'meal' && askingMealQuantity ? null : (

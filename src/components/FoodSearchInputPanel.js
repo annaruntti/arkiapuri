@@ -26,6 +26,7 @@ const FoodSearchInputPanel = ({
     onChangeTab,
     localCount,
     openFoodFactsCount,
+    spiceCount = 0,
     results,
     renderResult,
     resultsKey,
@@ -67,6 +68,7 @@ const FoodSearchInputPanel = ({
                     onChange={onChangeTab}
                     localCount={localCount}
                     openFoodFactsCount={openFoodFactsCount}
+                    spiceCount={spiceCount}
                 />
 
                 {results.length === 0 && !loading ? (
