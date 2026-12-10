@@ -9,6 +9,7 @@ import Animated, {
     withTiming,
 } from 'react-native-reanimated'
 
+import AppStoreBadges from '../components/AppStoreBadges'
 import Button from '../components/Button'
 import CustomText from '../components/CustomText'
 import FullWidthLayout from '../components/FullWidthLayout'
@@ -134,6 +135,7 @@ const LandingScreen = ({ navigation }) => {
                                         style={authFormStyles.tertiaryButton}
                                         textStyle={authFormStyles.buttonText}
                                     />
+                                    <AppStoreBadges style={styles.storeBadges} />
                                 </View>
                             </View>
                         </View>
@@ -198,6 +200,12 @@ const styles = StyleSheet.create({
         alignItems: 'stretch',
         gap: 12,
         marginBottom: 8,
+    },
+    storeBadges: {
+        marginTop: 4,
+        width: '100%',
+        maxWidth: 320,
+        alignSelf: 'center',
     },
     bottomWavy: {
         position: 'absolute',

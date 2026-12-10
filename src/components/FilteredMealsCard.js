@@ -8,8 +8,45 @@ const FilteredMealsCard = ({
     subtitle,
     image,
     onPress,
+    compact = false,
+    ctaLabel = 'Näytä',
 }) => {
     const { isTablet, isDesktop } = useResponsiveDimensions()
+
+    if (compact) {
+        return (
+            <TouchableOpacity
+                style={styles.compactCard}
+                onPress={onPress}
+                activeOpacity={0.85}
+            >
+                <Image source={image} style={styles.compactImage} />
+                <View style={styles.compactBody}>
+                    <CustomText style={styles.compactTitle} numberOfLines={2}>
+                        {title}
+                    </CustomText>
+                    {subtitle ? (
+                        <CustomText
+                            style={styles.compactSubtitle}
+                            numberOfLines={2}
+                        >
+                            {subtitle}
+                        </CustomText>
+                    ) : null}
+                    <View style={styles.compactCta}>
+                        <CustomText style={styles.compactCtaText}>
+                            {ctaLabel}
+                        </CustomText>
+                        <MaterialIcons
+                            name="arrow-forward"
+                            size={16}
+                            color="#5844BB"
+                        />
+                    </View>
+                </View>
+            </TouchableOpacity>
+        )
+    }
 
     return (
         <TouchableOpacity
@@ -17,7 +54,6 @@ const FilteredMealsCard = ({
                 styles.card,
                 isTablet && styles.tabletCard,
                 isDesktop && styles.desktopCard,
-                !isDesktop,
             ]}
             onPress={onPress}
         >
@@ -119,6 +155,60 @@ const styles = StyleSheet.create({
     },
     arrow: {
         marginLeft: 8,
+    },
+    compactCard: {
+        width: 168,
+        backgroundColor: '#FFFFFF',
+        borderRadius: 16,
+        padding: 14,
+        marginRight: 12,
+        borderWidth: 1,
+        borderColor: '#E9ECEF',
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.06,
+        shadowRadius: 6,
+        elevation: 2,
+        flexShrink: 0,
+    },
+    compactImage: {
+        width: 140,
+        height: 88,
+        borderRadius: 12,
+        marginBottom: 10,
+        backgroundColor: '#F5F3FF',
+    },
+    compactBody: {
+        width: 140,
+        minWidth: 0,
+    },
+    compactTitle: {
+        fontSize: 15,
+        fontWeight: '700',
+        color: '#1f2937',
+        marginBottom: 4,
+    },
+    compactSubtitle: {
+        fontSize: 12,
+        color: '#6b7280',
+        lineHeight: 16,
+        marginBottom: 10,
+        minHeight: 32,
+    },
+    compactCta: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        alignSelf: 'flex-start',
+        gap: 4,
+        paddingVertical: 7,
+        paddingHorizontal: 12,
+        borderRadius: 20,
+        backgroundColor: '#F3F0FF',
+    },
+    compactCtaText: {
+        fontSize: 12,
+        fontWeight: '700',
+        color: '#5844BB',
     },
 })
 

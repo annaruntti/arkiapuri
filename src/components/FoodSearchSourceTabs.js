@@ -17,6 +17,7 @@ const FoodSearchSourceTabs = ({
     localCount = 0,
     openFoodFactsCount = 0,
     spiceCount = 0,
+    catalogCount = 0,
 }) => (
     <View style={styles.tabContainer}>
         <TouchableOpacity
@@ -32,7 +33,7 @@ const FoodSearchSourceTabs = ({
                     activeTab === FOOD_SEARCH_TABS.ALL && styles.activeTabText,
                 ]}
             >
-                {`Kaikki (${localCount + spiceCount + openFoodFactsCount})`}
+                {`Kaikki (${localCount + catalogCount + spiceCount + openFoodFactsCount})`}
             </CustomText>
         </TouchableOpacity>
         <TouchableOpacity

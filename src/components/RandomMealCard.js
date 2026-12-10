@@ -86,7 +86,12 @@ const pickOtherMeal = (meals, currentMeal) => {
     return pool[Math.floor(Math.random() * pool.length)]
 }
 
-const RandomMealCard = ({ onMealPress, iconImage, filterByPantry = false }) => {
+const RandomMealCard = ({
+    onMealPress,
+    iconImage,
+    filterByPantry = false,
+    compact = false,
+}) => {
     const { isTablet, isDesktop } = useResponsiveDimensions()
     const [randomMeal, setRandomMeal] = useState(null)
     const [loading, setLoading] = useState(true)
@@ -201,10 +206,11 @@ const RandomMealCard = ({ onMealPress, iconImage, filterByPantry = false }) => {
         return (
             <View
                 style={[
-                    styles.card,
-                    isTablet && styles.tabletCard,
-                    isDesktop && styles.desktopCard,
+                    compact ? styles.compactCard : styles.card,
+                    !compact && isTablet && styles.tabletCard,
+                    !compact && isDesktop && styles.desktopCard,
                     styles.loadingCard,
+                    compact && styles.compactLoadingCard,
                 ]}
             >
                 <ActivityIndicator size="large" color="#5844BB" />
@@ -213,6 +219,32 @@ const RandomMealCard = ({ onMealPress, iconImage, filterByPantry = false }) => {
     }
 
     if (!randomMeal || allMeals.length === 0) {
+        if (compact) {
+            return (
+                <View style={styles.compactCard}>
+                    <Image
+                        source={
+                            iconImage || { uri: MEAL_PLACEHOLDER_IMAGE_URL }
+                        }
+                        style={styles.compactImage}
+                        resizeMode="contain"
+                    />
+                    <View style={styles.compactBody}>
+                        <CustomText style={styles.compactLabel}>
+                            {heading}
+                        </CustomText>
+                        <CustomText
+                            style={styles.compactTitle}
+                            numberOfLines={3}
+                        >
+                            {filterByPantry
+                                ? 'Ei aterioita ruokavarastosta'
+                                : 'Ei lounas- tai päivällisaterioita'}
+                        </CustomText>
+                    </View>
+                </View>
+            )
+        }
         return (
             <View
                 style={[
@@ -250,6 +282,45 @@ const RandomMealCard = ({ onMealPress, iconImage, filterByPantry = false }) => {
             : randomMeal.image?.url
             ? { uri: randomMeal.image.url }
             : iconImage || { uri: MEAL_PLACEHOLDER_IMAGE_URL }
+
+    if (compact) {
+        return (
+            <TouchableOpacity
+                style={styles.compactCard}
+                onPress={() => onMealPress && onMealPress(randomMeal)}
+                activeOpacity={0.85}
+            >
+                <Image
+                    source={displayImage}
+                    style={styles.compactImage}
+                    resizeMode="cover"
+                />
+                <View style={styles.compactBody}>
+                    <CustomText style={styles.compactLabel}>{heading}</CustomText>
+                    <CustomText style={styles.compactTitle} numberOfLines={2}>
+                        {randomMeal.name}
+                    </CustomText>
+                    <TouchableOpacity
+                        style={styles.compactRaffle}
+                        onPress={(e) => {
+                            e.stopPropagation?.()
+                            raffleNewMeal()
+                        }}
+                        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                    >
+                        <MaterialIcons
+                            name="casino"
+                            size={20}
+                            color="#5844BB"
+                        />
+                        <CustomText style={styles.compactRaffleText}>
+                            Arvo uudestaan
+                        </CustomText>
+                    </TouchableOpacity>
+                </View>
+            </TouchableOpacity>
+        )
+    }
 
     return (
         <TouchableOpacity
@@ -437,6 +508,67 @@ const styles = StyleSheet.create({
     desktopRaffleButton: {
         padding: 10,
         borderRadius: 10,
+    },
+    compactCard: {
+        width: 168,
+        backgroundColor: '#FFFFFF',
+        borderRadius: 16,
+        padding: 14,
+        marginRight: 12,
+        borderWidth: 1,
+        borderColor: '#E9ECEF',
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.06,
+        shadowRadius: 6,
+        elevation: 2,
+        flexShrink: 0,
+    },
+    compactLoadingCard: {
+        minHeight: 200,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    compactImage: {
+        width: 140,
+        height: 88,
+        borderRadius: 12,
+        marginBottom: 10,
+        backgroundColor: '#F5F3FF',
+    },
+    compactBody: {
+        width: 140,
+        minWidth: 0,
+    },
+    compactLabel: {
+        fontSize: 11,
+        fontWeight: '600',
+        color: '#5844BB',
+        marginBottom: 4,
+        textTransform: 'uppercase',
+        letterSpacing: 0.3,
+    },
+    compactTitle: {
+        fontSize: 15,
+        fontWeight: '700',
+        color: '#1f2937',
+        marginBottom: 10,
+        minHeight: 40,
+    },
+    compactRaffle: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        alignSelf: 'flex-start',
+        paddingVertical: 6,
+        paddingHorizontal: 10,
+        borderRadius: 20,
+        backgroundColor: '#F3F0FF',
+    },
+    compactRaffleText: {
+        fontSize: 12,
+        fontWeight: '600',
+        color: '#5844BB',
     },
 })
 

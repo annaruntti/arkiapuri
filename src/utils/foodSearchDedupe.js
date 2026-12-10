@@ -104,13 +104,14 @@ export const normalizeOpenFoodFactsSearchResults = (products = []) =>
 
 /**
  * Build the visible result list for a search tab.
- * "all" prioritizes local catalog items, then OFF rows without name collisions.
+ * "all" prioritizes local, then shared catalog, spices, then OFF (no name collisions).
  */
 export const getFoodSearchTabResults = (
     activeTab,
     localItems = [],
     openFoodFactsItems = [],
-    spiceItems = []
+    spiceItems = [],
+    catalogItems = []
 ) => {
     switch (activeTab) {
         case 'local':
@@ -124,40 +125,22 @@ export const getFoodSearchTabResults = (
             const seenKeys = new Set()
             const deduped = []
 
-            localItems.forEach((item) => {
+            const pushUnique = (item, prefix) => {
                 const normalizedName = normalizeItemName(item.name)
                 const key =
-                    getItemIdentity(item) || `local-${normalizedName}`
+                    getItemIdentity(item) || `${prefix}-${normalizedName}`
 
                 if (!seenNames.has(normalizedName) && !seenKeys.has(key)) {
                     seenNames.add(normalizedName)
                     seenKeys.add(key)
                     deduped.push(item)
                 }
-            })
+            }
 
-            spiceItems.forEach((item) => {
-                const normalizedName = normalizeItemName(item.name)
-                const key =
-                    getItemIdentity(item) || `spice-${normalizedName}`
-
-                if (!seenNames.has(normalizedName) && !seenKeys.has(key)) {
-                    seenNames.add(normalizedName)
-                    seenKeys.add(key)
-                    deduped.push(item)
-                }
-            })
-
-            openFoodFactsItems.forEach((item) => {
-                const normalizedName = normalizeItemName(item.name)
-                const key = getItemIdentity(item) || `off-${normalizedName}`
-
-                if (!seenNames.has(normalizedName) && !seenKeys.has(key)) {
-                    seenNames.add(normalizedName)
-                    seenKeys.add(key)
-                    deduped.push(item)
-                }
-            })
+            localItems.forEach((item) => pushUnique(item, 'local'))
+            catalogItems.forEach((item) => pushUnique(item, 'catalog'))
+            spiceItems.forEach((item) => pushUnique(item, 'spice'))
+            openFoodFactsItems.forEach((item) => pushUnique(item, 'off'))
 
             return deduped
         }

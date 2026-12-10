@@ -15,6 +15,12 @@ export const MAIN_NAV_ITEMS = [
         IconComponent: FontAwesome6,
     },
     {
+        name: 'RecipesStack',
+        label: 'Reseptit',
+        icon: 'book-open',
+        IconComponent: Feather,
+    },
+    {
         name: 'PantryStack',
         label: 'Pentteri',
         icon: 'database',

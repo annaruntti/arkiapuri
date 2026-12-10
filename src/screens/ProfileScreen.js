@@ -393,19 +393,6 @@ const ProfileScreen = () => {
                                                     )
                                                 }
                                             />
-                                            <Button
-                                                title="Avoin katalogi"
-                                                type="SECONDARY"
-                                                style={[
-                                                    styles.lastActionButton,
-                                                    styles.compactActionButton,
-                                                ]}
-                                                onPress={() =>
-                                                    navigation.navigate(
-                                                        'Avoin katalogi'
-                                                    )
-                                                }
-                                            />
                                             {profile?.platformRole ===
                                             'admin' ? (
                                                 <Button

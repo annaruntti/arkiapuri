@@ -51,7 +51,9 @@ export const FoodSearchLocalRow = ({
                             ? item.source === 'catalog'
                                 ? 'Mauste'
                                 : 'Oma mauste'
-                            : 'Oma'}
+                            : item.source === 'catalog'
+                              ? 'Reseptikirja'
+                              : 'Oma'}
                     </CustomText>
                     {isAdded ? (
                         <Ionicons

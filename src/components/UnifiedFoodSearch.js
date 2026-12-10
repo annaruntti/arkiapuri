@@ -12,6 +12,10 @@ import MealIngredientQuantityModal from './MealIngredientQuantityModal'
 import BarcodeProductReview from './BarcodeProductReview'
 import { FOOD_SEARCH_TABS } from './FoodSearchSourceTabs'
 import FoodSearchInputPanel from './FoodSearchInputPanel'
+import {
+    copyCatalogFood,
+    fetchCatalogFoodItems,
+} from '../services/catalogFoodApi'
 import { fetchSpices } from '../services/spicesApi'
 import {
     DEFAULT_SPICE_UNIT,
@@ -68,6 +72,7 @@ const UnifiedFoodSearch = ({
     const [openFoodFactsItems, setOpenFoodFactsItems] = useState([])
     const [filteredLocalItems, setFilteredLocalItems] = useState([])
     const [spiceItems, setSpiceItems] = useState([])
+    const [catalogItems, setCatalogItems] = useState([])
     const [loading, setLoading] = useState(false)
     const [isListVisible, setIsListVisible] = useState(false)
     const [addedItems, setAddedItems] = useState(new Set())
@@ -172,6 +177,11 @@ const UnifiedFoodSearch = ({
     const fetchLocalFoodItems = async () => {
         try {
             const token = await storage.getItem('userToken')
+            if (!token) {
+                setLocalFoodItems([])
+                return
+            }
+
             const response = await axios.get(getServerUrl('/food-items'), {
                 headers: {
                     Authorization: `Bearer ${token}`,
@@ -182,7 +192,10 @@ const UnifiedFoodSearch = ({
                 setLocalFoodItems(dedupeFoodItems(response.data.foodItems || []))
             }
         } catch (error) {
-            console.error('Error fetching local food items:', error)
+            if (error?.response?.status !== 401) {
+                console.error('Error fetching local food items:', error)
+            }
+            setLocalFoodItems([])
         }
     }
 
@@ -217,6 +230,25 @@ const UnifiedFoodSearch = ({
             } catch (spiceError) {
                 console.error('Error searching spices:', spiceError)
                 setSpiceItems([])
+            }
+
+            try {
+                const catalogFoods = await fetchCatalogFoodItems(query, {
+                    isSpice: false,
+                })
+                setCatalogItems(
+                    (catalogFoods || []).map((food) => ({
+                        ...food,
+                        globalId: String(food._id),
+                        // Never treat GlobalFoodItem id as personal FoodItem id.
+                        _id: undefined,
+                        foodId: undefined,
+                        source: 'catalog',
+                    }))
+                )
+            } catch (catalogError) {
+                console.error('Error searching catalog foods:', catalogError)
+                setCatalogItems([])
             }
 
             if (activeTab === 'all' || activeTab === 'openfoodfacts') {
@@ -537,28 +569,55 @@ const UnifiedFoodSearch = ({
     const selectionKeyForItem = (item) =>
         item?._id || item?.localId || item?.globalId || item?.name
 
-    const handleSelectLocalItem = (item) => {
+    const finishLocalSelection = (item) => {
+        const selectionKey = selectionKeyForItem(item)
+        setAddedItems((prev) => new Set(prev).add(selectionKey))
+        // Item is not yet in a collection — caller still adds it.
+        emitSelectedItem(item, { alreadyAdded: false })
+
+        setTimeout(() => {
+            setSearchQuery('')
+            setIsListVisible(false)
+            if (allowDuplicates) {
+                setAddedItems(new Set())
+            }
+        }, 500)
+    }
+
+    const handleSelectLocalItem = async (item) => {
         // For meal context: allow multiple selections but track for visual feedback
         // For other contexts: prevent duplicate selections
         const selectionKey = selectionKeyForItem(item)
         if (!allowDuplicates && addedItems.has(selectionKey)) return
 
-        // Always track added items for visual feedback (but allow re-selection in meal context)
-        setAddedItems((prev) => new Set(prev).add(selectionKey))
-        // A local item hasn't been added to any collection yet — the caller
-        // still needs to do that (find-or-create + add).
-        emitSelectedItem(item, { alreadyAdded: false })
-
-        // Auto-hide after selection
-        setTimeout(() => {
-            setSearchQuery('')
-            setIsListVisible(false)
-            // In meal context, clear added items to allow re-selection
-            // In other contexts, keep them to prevent duplicates
-            if (allowDuplicates) {
-                setAddedItems(new Set())
+        // Catalog rows are GlobalFoodItems — copy into personal catalog so
+        // nutrition/image/OFF data is cloned (not bare find-or-create).
+        if (item?.source === 'catalog' && item?.globalId) {
+            try {
+                setLoading(true)
+                const foodItem = await copyCatalogFood(item.globalId)
+                finishLocalSelection({
+                    ...foodItem,
+                    // Preserve spice/catalog display hints from the search row.
+                    isSpice: item.isSpice ?? foodItem.isSpice,
+                    unit: foodItem.unit || item.unit,
+                })
+                fetchLocalFoodItems()
+            } catch (error) {
+                console.error('Error copying catalog food:', error)
+                Alert.alert(
+                    'Virhe',
+                    error?.response?.data?.message ||
+                        error?.message ||
+                        'Katalogituotteen kopiointi epäonnistui'
+                )
+            } finally {
+                setLoading(false)
             }
-        }, 500)
+            return
+        }
+
+        finishLocalSelection(item)
     }
 
     const handleSelectOpenFoodFactsItem = (item) => {
@@ -588,7 +647,8 @@ const UnifiedFoodSearch = ({
             activeTab,
             filteredLocalItems,
             openFoodFactsItems,
-            spiceItems
+            spiceItems,
+            catalogItems
         )
 
     // Memoize the filtered data to prevent unnecessary re-renders
@@ -605,7 +665,7 @@ const UnifiedFoodSearch = ({
                 Object.freeze({
                     ...item,
                     // Add a unique key with timestamp to prevent key conflicts across renders
-                    __searchKey: `${renderTimestampRef.current}-${activeTab}-${index}-${item._id || item.barcode || item.name || 'unknown'}`,
+                    __searchKey: `${renderTimestampRef.current}-${activeTab}-${index}-${item._id || item.globalId || item.barcode || item.name || 'unknown'}`,
                 })
             )
         )
@@ -613,6 +673,7 @@ const UnifiedFoodSearch = ({
         filteredLocalItems,
         openFoodFactsItems,
         spiceItems,
+        catalogItems,
         activeTab,
         searchQuery,
         loading,
@@ -689,6 +750,7 @@ const UnifiedFoodSearch = ({
                     localCount={filteredLocalItems.length}
                     openFoodFactsCount={openFoodFactsItems.length}
                     spiceCount={spiceItems.length}
+                    catalogCount={catalogItems.length}
                     results={memoizedData}
                     renderResult={memoizedRenderItem}
                     resultsKey={`results-${renderTimestampRef.current}`}

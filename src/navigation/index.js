@@ -29,7 +29,6 @@ import ConfirmEmailScreen from '../screens/ConfirmEmailScreen'
 import EditProfileScreen from '../screens/EditProfileScreen'
 import FamilyManagementScreen from '../screens/FamilyManagementScreen'
 import AdminCatalogScreen from '../screens/AdminCatalogScreen'
-import SharedCatalogScreen from '../screens/SharedCatalogScreen'
 import ForgotPasswordScreen from '../screens/ForgotPasswordScreen'
 import HomeScreen from '../screens/HomeScreen'
 import ImageUploadScreen from '../screens/ImageUploadScreen'
@@ -38,6 +37,8 @@ import LandingScreen from '../screens/LandingScreen'
 import OnboardingScreen from '../screens/OnboardingScreen'
 import MealsScreen from '../screens/MealsScreen'
 import PantryScreen from '../screens/PantryScreen'
+import RecipesScreen from '../screens/RecipesScreen'
+import RecipeDetailScreen from '../screens/RecipeDetailScreen'
 import PrivacyPolicyScreen from '../screens/PrivacyPolicyScreen'
 import ProfileScreen from '../screens/ProfileScreen'
 import ReadingOrderScreen from '../screens/ReadingOrderScreen'
@@ -380,6 +381,36 @@ function MealsStackScreen() {
     )
 }
 
+const RecipesStack = createNativeStackNavigator()
+
+function RecipesStackScreen() {
+    return (
+        <RecipesStack.Navigator
+            screenOptions={{
+                headerStyle: {
+                    backgroundColor: '#fff',
+                },
+                headerTitle: (props) => <LogoTitle {...props} />,
+                headerLeft: () => <ConditionalBackButton />,
+                headerRight: () => <UserProfile />,
+            }}
+        >
+            <RecipesStack.Screen name="Reseptit">
+                {(props) => (
+                    <>
+                        <NavigationTracker screenName="RecipesStack" />
+                        <RecipesScreen {...props} />
+                    </>
+                )}
+            </RecipesStack.Screen>
+            <RecipesStack.Screen
+                name="Resepti"
+                component={RecipeDetailScreen}
+            />
+        </RecipesStack.Navigator>
+    )
+}
+
 const PantryStack = createNativeStackNavigator()
 
 function PantryStackScreen() {
@@ -514,10 +545,6 @@ function ProfileStackScreen() {
                 name="Ylläpito"
                 component={AdminCatalogScreen}
             />
-            <ProfileStack.Screen
-                name="Avoin katalogi"
-                component={SharedCatalogScreen}
-            />
         </ProfileStack.Navigator>
     )
 }
@@ -575,6 +602,11 @@ function TabNavigator() {
                             iconName = 'bowl-food'
                             finnishLabel = 'Ateriat'
                             break
+                        case 'RecipesStack':
+                            IconComponent = Feather
+                            iconName = 'book-open'
+                            finnishLabel = 'Reseptit'
+                            break
                         case 'PantryStack':
                             IconComponent = AntDesign
                             iconName = 'database'
@@ -626,6 +658,7 @@ function TabNavigator() {
         >
             <Tab.Screen name="HomeStack" component={HomeStackScreen} />
             <Tab.Screen name="MealsStack" component={MealsStackScreen} />
+            <Tab.Screen name="RecipesStack" component={RecipesStackScreen} />
             <Tab.Screen name="PantryStack" component={PantryStackScreen} />
             <Tab.Screen
                 name="ShoppingListStack"
@@ -734,6 +767,12 @@ const linking = {
                             Ateriat: 'meals',
                         },
                     },
+                    RecipesStack: {
+                        screens: {
+                            Reseptit: 'reseptit',
+                            Resepti: 'reseptit/:recipeId',
+                        },
+                    },
                     PantryStack: {
                         screens: {
                             Pentteri: 'pantry',
@@ -756,7 +795,6 @@ const linking = {
                             'Muokkaa tietoja': 'edit-profile',
                             'Hallinnoi perhettä': 'family-management',
                             Ylläpito: 'admin-catalog',
-                            'Avoin katalogi': 'shared-catalog',
                         },
                     },
                 },
