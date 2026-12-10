@@ -9,7 +9,10 @@ import {
 } from 'react-native'
 import CustomText from './CustomText'
 import Button from './Button'
+import ListItem from './ListItem'
 import ResponsiveModal from './ResponsiveModal'
+import { buttonStyles } from '../styles/formStyles'
+import { useResponsiveDimensions } from '../utils/responsive'
 import {
     LOCATION_TYPE_LABELS,
     PANTRY_LOCATION_TYPES,
@@ -37,6 +40,7 @@ const PantryLocationsEditor = ({
     onRename,
     onDelete,
 }) => {
+    const { isTablet } = useResponsiveDimensions()
     const [newType, setNewType] = useState('cupboard')
     const [newName, setNewName] = useState('')
     const [editingId, setEditingId] = useState(null)
@@ -91,7 +95,6 @@ const PantryLocationsEditor = ({
             visible={visible}
             onClose={onClose}
             title="Säilytyspaikat"
-            maxWidth={520}
         >
             <ScrollView contentContainerStyle={styles.content}>
                 <CustomText style={styles.hint}>
@@ -100,10 +103,14 @@ const PantryLocationsEditor = ({
                 </CustomText>
                 {locations.map((location) => {
                     const isEditing = editingId === String(location._id)
+                    const typeLabel =
+                        LOCATION_TYPE_LABELS[location.type] || location.type
                     return (
-                        <View key={String(location._id)} style={styles.row}>
-                            <View style={styles.rowMain}>
-                                {isEditing ? (
+                        <ListItem
+                            key={String(location._id)}
+                            style={styles.listItem}
+                            title={
+                                isEditing ? (
                                     <TextInput
                                         style={styles.input}
                                         value={editingName}
@@ -111,48 +118,38 @@ const PantryLocationsEditor = ({
                                         autoFocus
                                     />
                                 ) : (
-                                    <>
-                                        <CustomText style={styles.name}>
-                                            {location.name}
-                                        </CustomText>
+                                    location.name
+                                )
+                            }
+                            subtitle={
+                                <View>
+                                    {!isEditing && typeLabel !== location.name ? (
                                         <CustomText style={styles.type}>
-                                            {LOCATION_TYPE_LABELS[location.type] ||
-                                                location.type}
+                                            {typeLabel}
                                         </CustomText>
-                                    </>
-                                )}
-                            </View>
-                            <View style={styles.rowActions}>
-                                {isEditing ? (
+                                    ) : null}
                                     <TouchableOpacity
-                                        onPress={() => saveRename(location)}
+                                        onPress={() =>
+                                            isEditing
+                                                ? saveRename(location)
+                                                : startRename(location)
+                                        }
                                     >
                                         <CustomText style={styles.link}>
-                                            Tallenna
+                                            {isEditing
+                                                ? 'Tallenna'
+                                                : 'Nimeä uudelleen'}
                                         </CustomText>
                                     </TouchableOpacity>
-                                ) : (
-                                    <TouchableOpacity
-                                        onPress={() => startRename(location)}
-                                    >
-                                        <CustomText style={styles.link}>
-                                            Nimeä
-                                        </CustomText>
-                                    </TouchableOpacity>
-                                )}
-                                <TouchableOpacity
-                                    onPress={() => confirmDelete(location)}
-                                >
-                                    <CustomText style={styles.delete}>
-                                        Poista
-                                    </CustomText>
-                                </TouchableOpacity>
-                            </View>
-                        </View>
+                                </View>
+                            }
+                            onDelete={() => confirmDelete(location)}
+                            deleteAccessibilityLabel={`Poista ${location.name}`}
+                        />
                     )
                 })}
 
-                <CustomText style={styles.sectionLabel}>Lisää paikka</CustomText>
+                <CustomText style={styles.sectionLabel}>Lisää uusi säilytyspaikka</CustomText>
                 <View style={styles.typeRow}>
                     {PANTRY_LOCATION_TYPES.map((type) => (
                         <TypeChip
@@ -174,7 +171,11 @@ const PantryLocationsEditor = ({
                     onChangeText={setNewName}
                     placeholder={nextLocationName(newType, locations)}
                 />
-                <Button title="Lisää säilytyspaikka" onPress={handleAdd} />
+                <Button
+                    title="Lisää uusi säilytyspaikka"
+                    onPress={handleAdd}
+                    style={isTablet ? buttonStyles.contentButton : undefined}
+                />
             </ScrollView>
         </ResponsiveModal>
     )
@@ -189,35 +190,18 @@ const styles = StyleSheet.create({
         color: '#555',
         marginBottom: 4,
     },
-    row: {
-        borderWidth: 1,
-        borderColor: '#eee',
-        borderRadius: 10,
-        padding: 12,
-        gap: 8,
-    },
-    rowMain: {
-        gap: 2,
-    },
-    rowActions: {
-        flexDirection: 'row',
-        gap: 16,
-    },
-    name: {
-        fontWeight: '700',
-        fontSize: 15,
+    listItem: {
+        marginBottom: 0,
     },
     type: {
         color: '#666',
-        fontSize: 13,
+        fontSize: 14,
+        marginBottom: 2,
     },
     link: {
         color: '#5844BB',
         fontWeight: '600',
-    },
-    delete: {
-        color: '#b91c1c',
-        fontWeight: '600',
+        marginTop: 2,
     },
     sectionLabel: {
         fontWeight: '700',

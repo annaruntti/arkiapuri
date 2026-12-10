@@ -22,6 +22,7 @@ import {
 } from '../utils/publishToOpenCatalog'
 import { useResponsiveDimensions } from '../utils/responsive'
 import { showAlert } from '../utils/showAlert'
+import { formatFoodCategoryLabel } from '../utils/foodCategories'
 import { isSpiceItem } from '../utils/spiceItem'
 import storage from '../utils/storage'
 
@@ -380,20 +381,6 @@ const AdminCatalogScreen = () => {
     }
 
     const actionButtons = (item) => {
-        if (tab === 'published') {
-            return (
-                <View style={styles.actions}>
-                    <Button
-                        title="Poista"
-                        type="TERTIARY"
-                        onPress={() => unpublish(item)}
-                        style={styles.primaryButton}
-                        textStyle={styles.buttonText}
-                    />
-                </View>
-            )
-        }
-
         if (item.inOpenCatalog) {
             return (
                 <View style={styles.actions}>
@@ -431,9 +418,13 @@ const AdminCatalogScreen = () => {
             item={item}
             style={WHITE_CARD}
             hideQuantityInDetails
-            detail={(item.category || []).join(', ') || item.unit || ''}
+            detail={formatFoodCategoryLabel(item.category)}
             onPress={() => openFood(item, tab === 'published')}
-            trailingAction={actionButtons(item)}
+            trailingAction={
+                tab === 'published' ? undefined : actionButtons(item)
+            }
+            onDelete={tab === 'published' ? () => unpublish(item) : undefined}
+            deleteAccessibilityLabel={`Poista ${item.name}`}
         />
     )
 
@@ -442,7 +433,8 @@ const AdminCatalogScreen = () => {
             key={`meal-${item._id}`}
             item={item}
             onPress={() => openMeal(item, tab === 'published')}
-            trailing={actionButtons(item)}
+            trailing={tab === 'published' ? undefined : actionButtons(item)}
+            onDelete={tab === 'published' ? () => unpublish(item) : undefined}
         />
     )
 

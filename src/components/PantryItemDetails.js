@@ -11,7 +11,7 @@ import {
 } from 'react-native'
 import { Feather, MaterialIcons } from '@expo/vector-icons'
 
-import { getCategoryTree, getCategoryIdByName, toCategoryDisplayName } from '../utils/foodCategories'
+import { getCategoryTree, processFormCategories, toCategoryDisplayName } from '../utils/foodCategories'
 import { resolveEntityKey } from '../utils/foodItemId'
 import {
     confirmDeleteFoodItemImage,
@@ -152,15 +152,11 @@ const PantryItemDetails = ({
 
     const handleSave = async () => {
         try {
-            const categoryIds = (editedValues.category || []).map((name) =>
-                getCategoryIdByName(name)
-            )
-
             const parsedPrice = parsePriceInput(editedValues.price)
             const updatedValues = {
                 ...editedValues,
                 price: parsedPrice,
-                category: categoryIds,
+                category: processFormCategories(editedValues.category),
                 locationId: editedValues.locationId || null,
                 expirationDate: editedValues.expirationDate || null,
                 expirationDateSetByUser: Boolean(editedValues.expirationDate),

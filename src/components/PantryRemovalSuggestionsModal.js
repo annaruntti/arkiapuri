@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native'
+import { ScrollView, StyleSheet, View } from 'react-native'
 import { MaterialIcons } from '@expo/vector-icons'
 import CustomText from './CustomText'
 import Button from './Button'
+import ListItem from './ListItem'
 import ResponsiveModal from './ResponsiveModal'
+import { buttonStyles } from '../styles/formStyles'
+import { useResponsiveDimensions } from '../utils/responsive'
 import { removalReasonLabel } from '../utils/pantryLocations'
 
 const PantryRemovalSuggestionsModal = ({
@@ -14,6 +17,7 @@ const PantryRemovalSuggestionsModal = ({
     onRemove,
     onKeep,
 }) => {
+    const { isTablet } = useResponsiveDimensions()
     const [selectedIds, setSelectedIds] = useState([])
 
     useEffect(() => {
@@ -42,7 +46,6 @@ const PantryRemovalSuggestionsModal = ({
             visible={visible}
             onClose={onClose}
             title="Poistoehdotukset"
-            maxWidth={560}
         >
             <CustomText style={styles.hint}>
                 Valitse tuotteet, jotka poistetaan pentteristä. Valitsematta
@@ -54,36 +57,33 @@ const PantryRemovalSuggestionsModal = ({
                     const id = String(suggestion.itemId)
                     const selected = selectedSet.has(id)
                     return (
-                        <TouchableOpacity
+                        <ListItem
                             key={id}
-                            style={styles.row}
+                            style={styles.listItem}
+                            selected={selected}
                             onPress={() => toggle(id)}
-                        >
-                            <MaterialIcons
-                                name={
-                                    selected
-                                        ? 'check-box'
-                                        : 'check-box-outline-blank'
-                                }
-                                size={24}
-                                color="#000000"
-                            />
-                            <View style={styles.rowText}>
-                                <CustomText style={styles.name}>
-                                    {suggestion.itemName}
-                                    {suggestion.quantity
-                                        ? ` · ${suggestion.quantity} ${suggestion.unit || ''}`
-                                        : ''}
-                                </CustomText>
-                                <CustomText style={styles.reason}>
-                                    {removalReasonLabel(suggestion)}
-                                </CustomText>
-                            </View>
-                        </TouchableOpacity>
+                            leading={
+                                <MaterialIcons
+                                    name={
+                                        selected
+                                            ? 'check-box'
+                                            : 'check-box-outline-blank'
+                                    }
+                                    size={24}
+                                    color="#000000"
+                                />
+                            }
+                            title={
+                                suggestion.quantity
+                                    ? `${suggestion.itemName} · ${suggestion.quantity} ${suggestion.unit || ''}`
+                                    : suggestion.itemName
+                            }
+                            subtitle={removalReasonLabel(suggestion)}
+                        />
                     )
                 })}
             </ScrollView>
-            <View style={styles.actions}>
+            <View style={isTablet ? buttonStyles.actionsRow : styles.actions}>
                 <Button
                     title={
                         submitting
@@ -92,6 +92,7 @@ const PantryRemovalSuggestionsModal = ({
                     }
                     onPress={() => onRemove?.(selectedSuggestions)}
                     disabled={submitting || selectedSuggestions.length === 0}
+                    style={isTablet ? buttonStyles.contentButton : undefined}
                 />
                 <Button
                     type="SECONDARY"
@@ -102,6 +103,7 @@ const PantryRemovalSuggestionsModal = ({
                     }
                     onPress={() => onKeep?.(keptSuggestions)}
                     disabled={submitting || keptSuggestions.length === 0}
+                    style={isTablet ? buttonStyles.contentButton : undefined}
                 />
             </View>
         </ResponsiveModal>
@@ -117,28 +119,11 @@ const styles = StyleSheet.create({
         maxHeight: 360,
     },
     listContent: {
-        gap: 8,
+        gap: 10,
         paddingBottom: 8,
     },
-    row: {
-        flexDirection: 'row',
-        alignItems: 'flex-start',
-        gap: 10,
-        backgroundColor: '#f8f8f8',
-        borderRadius: 10,
-        padding: 12,
-    },
-    rowText: {
-        flex: 1,
-    },
-    name: {
-        fontWeight: '700',
-        fontSize: 15,
-    },
-    reason: {
-        color: '#666',
-        marginTop: 2,
-        fontSize: 13,
+    listItem: {
+        marginBottom: 0,
     },
     actions: {
         gap: 10,

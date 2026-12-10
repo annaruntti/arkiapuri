@@ -12,13 +12,23 @@ export const getCategoryDisplayName = (
     categories = getCategoryTree()
 ) => {
     if (id == null || id === '') return ''
-    const needle = String(id)
+    const needle = String(id).trim()
     for (const category of categories) {
         if (String(category.id) === needle) return category.name
         const subcategory = category.children?.find(
             (child) => String(child.id) === needle
         )
         if (subcategory) return subcategory.name
+    }
+    const composite = needle.match(/^(.+)-(\d+)$/)
+    if (composite) {
+        const parent = categories.find(
+            (category) => String(category.id) === composite[1]
+        )
+        const child = parent?.children?.find(
+            (entry) => String(entry.id) === composite[2]
+        )
+        if (child) return child.name
     }
     return needle
 }
@@ -88,6 +98,10 @@ export const processFormCategories = (categoryInput) => {
 
     return []
 }
+
+/** Category names for a list subtitle. Ids resolve to names; units are not included. */
+export const formatFoodCategoryLabel = (category) =>
+    [...new Set(processFormCategories(category))].join(', ')
 
 /** Preferred section order when an item has multiple food categories. */
 export const FOOD_CATEGORY_PRIORITY = [

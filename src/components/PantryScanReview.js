@@ -15,6 +15,7 @@ import { MaterialIcons } from '@expo/vector-icons'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import CustomText from './CustomText'
 import ResponsiveModal from './ResponsiveModal'
+import { formatFoodCategoryLabel } from '../utils/foodCategories'
 import { APP_UNITS } from '../utils/units'
 import { lookupFoodItemsByName } from '../services/foodItemApi'
 import { FOOD_PLACEHOLDER_IMAGE_URL } from '../constants/images'
@@ -433,12 +434,14 @@ const PantryScanReview = ({
                                             </View>
                                         ) : (
                                             <>
-                                                {row.category?.length ? (
+                                                {formatFoodCategoryLabel(
+                                                    row.category
+                                                ) ? (
                                                     <CustomText
                                                         style={styles.metaText}
                                                     >
-                                                        {row.category.join(
-                                                            ', '
+                                                        {formatFoodCategoryLabel(
+                                                            row.category
                                                         )}
                                                     </CustomText>
                                                 ) : null}

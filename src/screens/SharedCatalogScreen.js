@@ -23,6 +23,7 @@ import {
     updateOpenCatalogFoodItem,
     updateOpenCatalogMeal,
 } from '../utils/publishToOpenCatalog'
+import { formatFoodCategoryLabel } from '../utils/foodCategories'
 import { useResponsiveDimensions } from '../utils/responsive'
 import storage from '../utils/storage'
 
@@ -227,26 +228,14 @@ const SharedCatalogScreen = () => {
                                     const actions = (
                                         <View style={styles.actions}>
                                             {isAdmin ? (
-                                                <>
-                                                    <Button
-                                                        title="Muokkaa"
-                                                        size="small"
-                                                        type="SECONDARY"
-                                                        onPress={() =>
-                                                            openEdit(item)
-                                                        }
-                                                    />
-                                                    <Button
-                                                        title="Poista"
-                                                        size="small"
-                                                        type="TERTIARY"
-                                                        onPress={() =>
-                                                            deletePublished(
-                                                                item
-                                                            )
-                                                        }
-                                                    />
-                                                </>
+                                                <Button
+                                                    title="Muokkaa"
+                                                    size="small"
+                                                    type="SECONDARY"
+                                                    onPress={() =>
+                                                        openEdit(item)
+                                                    }
+                                                />
                                             ) : null}
                                             <Button
                                                 title="Lisää omiin"
@@ -256,12 +245,16 @@ const SharedCatalogScreen = () => {
                                             />
                                         </View>
                                     )
+                                    const onDelete = isAdmin
+                                        ? () => deletePublished(item)
+                                        : undefined
 
                                     if (tab === 'meals') {
                                         return (
                                             <MealItem
                                                 item={item}
                                                 trailing={actions}
+                                                onDelete={onDelete}
                                             />
                                         )
                                     }
@@ -272,14 +265,12 @@ const SharedCatalogScreen = () => {
                                             item={item}
                                             style={WHITE_CARD}
                                             hideQuantityInDetails
-                                            detail={
-                                                (item.category || []).join(
-                                                    ', '
-                                                ) ||
-                                                item.unit ||
-                                                ''
-                                            }
+                                            detail={formatFoodCategoryLabel(
+                                                item.category
+                                            )}
                                             trailingAction={actions}
+                                            onDelete={onDelete}
+                                            deleteAccessibilityLabel={`Poista ${item.name}`}
                                         />
                                     )
                                 }}

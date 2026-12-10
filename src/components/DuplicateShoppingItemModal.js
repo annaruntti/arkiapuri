@@ -36,7 +36,6 @@ const DuplicateShoppingItemModal = ({
             visible={visible}
             onClose={onCancel}
             title="Tuote on jo listalla"
-            maxWidth={480}
         >
             <CustomText style={styles.body}>
                 {name} on jo ostoslistalla. Voit jättää lisäämättä tai yhdistää

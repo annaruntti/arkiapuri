@@ -9,6 +9,7 @@ import {
 } from 'react-native'
 import Button from './Button'
 import CustomText from './CustomText'
+import { formatFoodCategoryLabel } from '../utils/foodCategories'
 import { APP_UNITS, resolveAppUnit } from '../utils/units'
 
 const parsePriceInput = (value) => {
@@ -101,9 +102,7 @@ const BarcodeProductReview = ({
         })
     }
 
-    const categoryLabel = Array.isArray(product?.category)
-        ? product.category.filter(Boolean).join(', ')
-        : ''
+    const categoryLabel = formatFoodCategoryLabel(product?.category)
 
     return (
         <View style={styles.page}>

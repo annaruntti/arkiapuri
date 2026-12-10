@@ -61,7 +61,6 @@ const ShoppingListPickerModal = ({
                 onClose()
             }}
             title="Valitse ostoslista"
-            maxWidth={420}
         >
             {content}
         </ResponsiveModal>

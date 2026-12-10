@@ -3,6 +3,8 @@ import { StyleSheet, View } from 'react-native'
 import CustomText from './CustomText'
 import ResponsiveModal from './ResponsiveModal'
 import Button from './Button'
+import { buttonStyles } from '../styles/formStyles'
+import { useResponsiveDimensions } from '../utils/responsive'
 
 const PantryScanLockedModal = ({
     visible,
@@ -12,6 +14,7 @@ const PantryScanLockedModal = ({
     manualButtonTitle = 'Lisää tuote manuaalisesti',
     upgradeMessage,
 }) => {
+    const { isTablet } = useResponsiveDimensions()
     const [message, setMessage] = useState('')
 
     useEffect(() => {
@@ -40,14 +43,13 @@ const PantryScanLockedModal = ({
             visible={visible}
             onClose={onClose}
             title="AI-skannaus"
-            maxWidth={480}
         >
             <View style={styles.container}>
                 <CustomText style={styles.text}>{message}</CustomText>
                 <Button
                     title={manualButtonTitle}
                     onPress={onAddManually || onClose}
-                    style={styles.button}
+                    style={isTablet ? buttonStyles.contentButton : undefined}
                 />
             </View>
         </ResponsiveModal>
@@ -62,9 +64,6 @@ const styles = StyleSheet.create({
         fontSize: 16,
         marginBottom: 16,
         lineHeight: 22,
-    },
-    button: {
-        backgroundColor: '#AE9CFC',
     },
 })
 

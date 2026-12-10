@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import CustomText from './CustomText'
 import ListItem from './ListItem'
+import { formatFoodCategoryLabel } from '../utils/foodCategories'
 import { isSpiceItem } from '../utils/spiceItem'
 
 const getGradeColor = (grade) => {
@@ -22,14 +23,8 @@ export const FoodSearchLocalRow = ({
     allowDuplicates,
     onPress,
 }) => {
-    const categoryText = (() => {
-        if (Array.isArray(item.category)) {
-            const filtered = item.category.filter(Boolean)
-            const joined = filtered.join(', ')
-            return String(joined || 'Ei kategoriaa')
-        }
-        return String('Ei kategoriaa')
-    })()
+    const categoryText =
+        formatFoodCategoryLabel(item.category) || 'Ei kategoriaa'
 
     const calorieText =
         showNutrition && item.calories && item.calories > 0
