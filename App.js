@@ -1,6 +1,9 @@
 import 'react-native-gesture-handler'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
-import { SafeAreaProvider } from 'react-native-safe-area-context'
+import {
+    initialWindowMetrics,
+    SafeAreaProvider,
+} from 'react-native-safe-area-context'
 import { useFonts } from 'expo-font'
 import { requireOptionalNativeModule } from 'expo'
 import * as SplashScreen from 'expo-splash-screen'
@@ -111,7 +114,7 @@ const App = () => {
     }
 
     return (
-        <SafeAreaProvider>
+        <SafeAreaProvider initialMetrics={initialWindowMetrics}>
             <GestureHandlerRootView style={styles.gestureRoot}>
                 <View style={styles.container}>
                     <View style={dynamicStyles} onLayout={onLayoutRootView}>
@@ -147,8 +150,6 @@ const styles = StyleSheet.create({
         backgroundColor: '#fff',
         width: '100%',
         fontFamily: 'FireSans-Regular',
-        borderRadius: 8,
-        overflow: 'hidden',
         shadowColor: 'rgba(0, 0, 0, 0.1)',
         shadowOffset: {
             width: 0,
@@ -159,6 +160,8 @@ const styles = StyleSheet.create({
         elevation: 5,
         // Web-specific shadow that matches your specification
         ...(Platform.OS === 'web' && {
+            borderRadius: 8,
+            overflow: 'hidden',
             boxShadow:
                 'rgba(0, 0, 0, 0.1) 0px 2px 8px, rgba(0, 0, 0, 0.1) 0px 2px 8px',
         }),

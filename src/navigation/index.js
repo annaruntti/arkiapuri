@@ -1,11 +1,13 @@
 import * as React from 'react'
 import {
     Image,
+    Linking,
     Platform,
     StyleSheet,
     TouchableOpacity,
     View,
 } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import {
     NavigationContainer,
@@ -104,6 +106,29 @@ const useNavigationHistory = () => {
         )
     }
     return context
+}
+
+const IS_IOS_26 =
+    Platform.OS === 'ios' && parseInt(String(Platform.Version), 10) >= 26
+
+function useStackChrome() {
+    const insets = useSafeAreaInsets()
+
+    if (!IS_IOS_26) {
+        return {
+            headerStyle: { backgroundColor: '#fff' },
+        }
+    }
+
+    // iOS 26 lays the screen under an opaque navigation bar. Native stack
+    // does not inset the content, so the first line is drawn under the bar.
+    const statusBar = insets.top > 0 ? insets.top : 62
+    const navigationBar = Platform.isPad ? 50 : 54
+
+    return {
+        headerStyle: { backgroundColor: '#fff' },
+        contentStyle: { paddingTop: statusBar + navigationBar },
+    }
 }
 
 function LogoTitle() {
@@ -327,12 +352,12 @@ const styles = StyleSheet.create({
 })
 
 function HomeStackScreen() {
+    const chrome = useStackChrome()
+
     return (
         <HomeStack.Navigator
             screenOptions={{
-                headerStyle: {
-                    backgroundColor: '#fff',
-                },
+                ...chrome,
                 headerTitle: (props) => <LogoTitle {...props} />,
                 headerLeft: () => <ConditionalBackButton />,
                 headerRight: () => <UserProfile />,
@@ -358,12 +383,12 @@ function HomeStackScreen() {
 const MealsStack = createNativeStackNavigator()
 
 function MealsStackScreen() {
+    const chrome = useStackChrome()
+
     return (
         <MealsStack.Navigator
             screenOptions={{
-                headerStyle: {
-                    backgroundColor: '#fff',
-                },
+                ...chrome,
                 headerTitle: (props) => <LogoTitle {...props} />,
                 headerLeft: () => <ConditionalBackButton />,
                 headerRight: () => <UserProfile />,
@@ -384,12 +409,12 @@ function MealsStackScreen() {
 const RecipesStack = createNativeStackNavigator()
 
 function RecipesStackScreen() {
+    const chrome = useStackChrome()
+
     return (
         <RecipesStack.Navigator
             screenOptions={{
-                headerStyle: {
-                    backgroundColor: '#fff',
-                },
+                ...chrome,
                 headerTitle: (props) => <LogoTitle {...props} />,
                 headerLeft: () => <ConditionalBackButton />,
                 headerRight: () => <UserProfile />,
@@ -414,12 +439,12 @@ function RecipesStackScreen() {
 const PantryStack = createNativeStackNavigator()
 
 function PantryStackScreen() {
+    const chrome = useStackChrome()
+
     return (
         <PantryStack.Navigator
             screenOptions={{
-                headerStyle: {
-                    backgroundColor: '#fff',
-                },
+                ...chrome,
                 headerTitle: (props) => <LogoTitle {...props} />,
                 headerLeft: () => <ConditionalBackButton />,
                 headerRight: () => <UserProfile />,
@@ -440,12 +465,12 @@ function PantryStackScreen() {
 const ShoppingListStack = createNativeStackNavigator()
 
 function ShoppingListStackScreen() {
+    const chrome = useStackChrome()
+
     return (
         <ShoppingListStack.Navigator
             screenOptions={{
-                headerStyle: {
-                    backgroundColor: '#fff',
-                },
+                ...chrome,
                 headerTitle: (props) => <LogoTitle {...props} />,
                 headerLeft: () => <ConditionalBackButton />,
                 headerRight: () => <UserProfile />,
@@ -474,12 +499,12 @@ function ShoppingListStackScreen() {
 const ReadingOrderStack = createNativeStackNavigator()
 
 function ReadingOrderStackScreen() {
+    const chrome = useStackChrome()
+
     return (
         <ReadingOrderStack.Navigator
             screenOptions={{
-                headerStyle: {
-                    backgroundColor: '#fff',
-                },
+                ...chrome,
                 headerTitle: (props) => <LogoTitle {...props} />,
                 headerLeft: () => <ConditionalBackButton />,
                 headerRight: () => <UserProfile />,
@@ -500,12 +525,12 @@ function ReadingOrderStackScreen() {
 const ProfileStack = createNativeStackNavigator()
 
 function ProfileStackScreen() {
+    const chrome = useStackChrome()
+
     return (
         <ProfileStack.Navigator
             screenOptions={({ route, navigation }) => ({
-                headerStyle: {
-                    backgroundColor: '#fff',
-                },
+                ...chrome,
                 headerTitle: (props) => <LogoTitle {...props} />,
                 headerLeft: () => (
                     <HeaderIconButton
@@ -729,14 +754,39 @@ const setStoredState = async (state) => {
 }
 
 // Web linking configuration
+const APP_SCHEME = 'arkiapuri://'
+
+const isAppDeepLink = (url) =>
+    typeof url === 'string' && url.startsWith(APP_SCHEME)
+
 const linking = {
     prefixes: [
-        'arkiapuri://',
+        APP_SCHEME,
         'http://localhost:8081',
         'http://localhost:19006',
         'https://yourdomain.com',
     ],
     enabled: true,
+    // Expo Go opens the project with exp:// or the dev-server URL. Those are
+    // not user deep links. Treating them as links sent a logged-out launch to
+    // the last matched screen, including sign-in, instead of the landing page.
+    ...(Platform.OS === 'web'
+        ? {}
+        : {
+              async getInitialURL() {
+                  const url = await Linking.getInitialURL()
+                  return isAppDeepLink(url) ? url : null
+              },
+              subscribe(listener) {
+                  const subscription = Linking.addEventListener(
+                      'url',
+                      ({ url }) => {
+                          if (isAppDeepLink(url)) listener(url)
+                      }
+                  )
+                  return () => subscription.remove()
+              },
+          }),
     config: {
         screens: {
             Auth: {
@@ -820,7 +870,13 @@ export default function Navigation() {
     const { isLoading, isLoggedIn, hasCompletedOnboarding } = useLogin()
     const [isReady, setIsReady] = React.useState(false)
     const [initialState, setInitialState] = React.useState()
-    const startInApp = isLoggedIn || hasCompletedOnboarding
+    // On the phone, a logged-out open always starts at the landing screen so
+    // the intro stages stay reachable. On the web, a guest who already
+    // finished the intro continues in the app.
+    const startInApp =
+        Platform.OS === 'web'
+            ? isLoggedIn || hasCompletedOnboarding
+            : isLoggedIn
 
     React.useEffect(() => {
         if (isLoading) {
@@ -830,8 +886,8 @@ export default function Navigation() {
         const restoreState = async () => {
             try {
                 // Only restore state on mobile (web uses URL-based linking).
-                // First-time guests should always start at landing.
-                if (Platform.OS !== 'web' && startInApp) {
+                // A logged-out phone launch starts at the landing screen.
+                if (Platform.OS !== 'web' && isLoggedIn) {
                     const savedState = await getStoredState()
                     if (savedState !== undefined) {
                         setInitialState(savedState)
@@ -847,7 +903,7 @@ export default function Navigation() {
         if (!isReady) {
             restoreState()
         }
-    }, [isReady, isLoading, startInApp])
+    }, [isReady, isLoading, isLoggedIn])
 
     // Wait for auth loading to complete before rendering navigation.
     // Never return a bare null on web — that looks like a blank/white screen.
@@ -903,6 +959,7 @@ export default function Navigation() {
 }
 
 function AuthStackScreen({ route }) {
+    const chrome = useStackChrome()
     const initialRoute =
         route?.state?.routes?.[route.state?.index ?? 0]?.name ?? 'Tervetuloa'
     const [currentRoute, setCurrentRoute] = React.useState(initialRoute)
@@ -923,13 +980,12 @@ function AuthStackScreen({ route }) {
             showDesktopNav={showAppNav}
         >
             <HomeStack.Navigator
+                initialRouteName="Tervetuloa"
                 screenListeners={({ route: screenRoute }) => ({
                     focus: () => setCurrentRoute(screenRoute.name),
                 })}
                 screenOptions={({ route: screenRoute, navigation }) => ({
-                    headerStyle: {
-                        backgroundColor: '#fff',
-                    },
+                    ...chrome,
                     headerTitle: (props) => <LogoTitle {...props} />,
                     headerLeft: () => (
                         <AuthBackButton
@@ -979,6 +1035,7 @@ function AuthStackScreen({ route }) {
                 name="AuthCallback"
                 options={{
                     headerShown: false,
+                    contentStyle: { paddingTop: 0 },
                 }}
             >
                 {(props) => (
