@@ -9,16 +9,28 @@ const ActiveFilterBanner = ({
     filterMaxCookingTime,
     selectedCookingTimeFilter,
     filterMealType,
+    selectedDietFilters = [],
+    dietCategories = [],
     onClear,
 }) => {
-    // Don't render if no filters are active
-    if (
-        !filterDifficulty &&
-        !selectedDifficultyFilter &&
-        !filterMaxCookingTime &&
-        !selectedCookingTimeFilter &&
-        !filterMealType
-    ) {
+    const difficulty = filterDifficulty || selectedDifficultyFilter
+    const cookingTime = filterMaxCookingTime || selectedCookingTimeFilter
+    const dietLabels = (selectedDietFilters || [])
+        .map((id) => {
+            const match = dietCategories.find(
+                (cat) => String(cat.id) === String(id)
+            )
+            return match?.name || null
+        })
+        .filter(Boolean)
+
+    const parts = []
+    if (difficulty) parts.push(getDifficultyText(difficulty))
+    if (cookingTime) parts.push(`Valmistusaika ≤ ${cookingTime} min`)
+    if (filterMealType) parts.push(getMealRoleText(filterMealType))
+    if (dietLabels.length) parts.push(dietLabels.join(', '))
+
+    if (parts.length === 0) {
         return null
     }
 
@@ -26,24 +38,7 @@ const ActiveFilterBanner = ({
         <View style={styles.activeFilterBanner}>
             <MaterialIcons name="filter-list" size={20} color="#5844BB" />
             <CustomText style={styles.activeFilterText}>
-                Näytetään:{' '}
-                {(filterDifficulty || selectedDifficultyFilter) &&
-                    `${getDifficultyText(
-                        filterDifficulty || selectedDifficultyFilter
-                    )}`}
-                {(filterDifficulty || selectedDifficultyFilter) &&
-                    (filterMaxCookingTime ||
-                        selectedCookingTimeFilter ||
-                        filterMealType) &&
-                    ', '}
-                {(filterMaxCookingTime || selectedCookingTimeFilter) &&
-                    `Valmistusaika ≤ ${
-                        filterMaxCookingTime || selectedCookingTimeFilter
-                    } min`}
-                {(filterMaxCookingTime || selectedCookingTimeFilter) &&
-                    filterMealType &&
-                    ', '}
-                {filterMealType && `${getMealRoleText(filterMealType)}`}
+                Näytetään: {parts.join(', ')}
             </CustomText>
             <TouchableOpacity
                 onPress={onClear}

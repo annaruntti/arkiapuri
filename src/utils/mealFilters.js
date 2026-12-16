@@ -113,16 +113,25 @@ export const filterMealsByCookingTime = (meals, maxTime) => {
     })
 }
 
-// Filter meals by meal type (any matching defaultRole, not only the primary one)
+// Filter meals by meal type (any matching defaultRole, not only the primary one).
+// Special value `main` = lunch or dinner (pääruoat).
 export const filterMealsByType = (meals, filterMealType) => {
     if (!filterMealType) {
         return meals
     }
 
     const wanted = String(filterMealType).toLowerCase()
+    const matchesRole = (role) => {
+        const value = String(role).toLowerCase()
+        if (wanted === 'main') {
+            return value === 'lunch' || value === 'dinner'
+        }
+        return value === wanted
+    }
+
     return meals.filter((meal) => {
         const roles = getMealRoles(meal, [])
-        return roles.some((role) => String(role).toLowerCase() === wanted)
+        return roles.some(matchesRole)
     })
 }
 

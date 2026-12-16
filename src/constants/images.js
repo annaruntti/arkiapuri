@@ -63,7 +63,16 @@ export const HOME_CARD_IMAGES = {
         uri: 'https://images.ctfassets.net/hef5a6s5axrs/5s04BoMG8Blt6H2mvimgUK/ec13e9499e1d6e280ad8ae44c13e674b/undraw_diet_zdwe.png',
     },
     quickMeals: {
-        uri: 'https://images.ctfassets.net/hef5a6s5axrs/1fvToRJqesGgl6dJCFyyJl/0f484ccfe293cca2a0a4ab57d3324c34/undraw_breakfast_rgx5.png',
+        uri: 'https://images.ctfassets.net/2pij69ehhf4n/22o7SjKf74yubyT4eBjo2M/aa03cf6f1be24ea0aeaf7206a5df0d17/IMG_2467.jpeg',
+    },
+    mainCourses: {
+        uri: 'https://images.ctfassets.net/2pij69ehhf4n/1HJlagvBzCTdhN2bYidAzz/1fc6440576e1073147515bfdcce563da/95405377-D2BF-4081-B2BE-7B1438408DCF_1_105_c.jpeg',
+    },
+    breakfasts: {
+        uri: 'https://images.ctfassets.net/2pij69ehhf4n/4UxHFPt4afrBtnskXtbO2H/8680ff932f8742293ec58ff70dde0b07/IMG_2506.jpg',
+    },
+    desserts: {
+        uri: 'https://images.ctfassets.net/2pij69ehhf4n/7kRloud2GcrflvJ0ywMtdY/576892738d5866b434a66407771f2718/AE48B54B-A0C6-425B-AA14-8E323A33264A_1_105_c.jpeg',
     },
     randomMeal: {
         uri: 'https://images.ctfassets.net/hef5a6s5axrs/5s04BoMG8Blt6H2mvimgUK/ec13e9499e1d6e280ad8ae44c13e674b/undraw_diet_zdwe.png',

@@ -222,25 +222,31 @@ const RandomMealCard = ({
         if (compact) {
             return (
                 <View style={styles.compactCard}>
-                    <Image
-                        source={
-                            iconImage || { uri: MEAL_PLACEHOLDER_IMAGE_URL }
-                        }
-                        style={styles.compactImage}
-                        resizeMode="contain"
-                    />
+                    <View style={styles.compactImageWrap}>
+                        <Image
+                            source={
+                                iconImage || {
+                                    uri: MEAL_PLACEHOLDER_IMAGE_URL,
+                                }
+                            }
+                            style={styles.compactImage}
+                            resizeMode="cover"
+                        />
+                    </View>
                     <View style={styles.compactBody}>
-                        <CustomText style={styles.compactLabel}>
-                            {heading}
-                        </CustomText>
-                        <CustomText
-                            style={styles.compactTitle}
-                            numberOfLines={3}
-                        >
-                            {filterByPantry
-                                ? 'Ei aterioita ruokavarastosta'
-                                : 'Ei lounas- tai päivällisaterioita'}
-                        </CustomText>
+                        <View style={styles.compactTextBlock}>
+                            <CustomText style={styles.compactLabel}>
+                                {heading}
+                            </CustomText>
+                            <CustomText
+                                style={styles.compactTitle}
+                                numberOfLines={3}
+                            >
+                                {filterByPantry
+                                    ? 'Ei aterioita ruokavarastosta'
+                                    : 'Ei lounas- tai päivällisaterioita'}
+                            </CustomText>
+                        </View>
                     </View>
                 </View>
             )
@@ -290,16 +296,25 @@ const RandomMealCard = ({
                 onPress={() => onMealPress && onMealPress(randomMeal)}
                 activeOpacity={0.85}
             >
-                <Image
-                    source={displayImage}
-                    style={styles.compactImage}
-                    resizeMode="cover"
-                />
+                <View style={styles.compactImageWrap}>
+                    <Image
+                        source={displayImage}
+                        style={styles.compactImage}
+                        resizeMode="cover"
+                    />
+                </View>
                 <View style={styles.compactBody}>
-                    <CustomText style={styles.compactLabel}>{heading}</CustomText>
-                    <CustomText style={styles.compactTitle} numberOfLines={2}>
-                        {randomMeal.name}
-                    </CustomText>
+                    <View style={styles.compactTextBlock}>
+                        <CustomText style={styles.compactLabel}>
+                            {heading}
+                        </CustomText>
+                        <CustomText
+                            style={styles.compactTitle}
+                            numberOfLines={2}
+                        >
+                            {randomMeal.name}
+                        </CustomText>
+                    </View>
                     <TouchableOpacity
                         style={styles.compactRaffle}
                         onPress={(e) => {
@@ -511,6 +526,7 @@ const styles = StyleSheet.create({
     },
     compactCard: {
         width: 168,
+        minHeight: 248,
         backgroundColor: '#FFFFFF',
         borderRadius: 16,
         padding: 14,
@@ -523,22 +539,33 @@ const styles = StyleSheet.create({
         shadowRadius: 6,
         elevation: 2,
         flexShrink: 0,
+        alignSelf: 'stretch',
     },
     compactLoadingCard: {
-        minHeight: 200,
+        minHeight: 248,
         justifyContent: 'center',
         alignItems: 'center',
     },
-    compactImage: {
+    compactImageWrap: {
         width: 140,
-        height: 88,
+        height: 96,
         borderRadius: 12,
         marginBottom: 10,
+        overflow: 'hidden',
         backgroundColor: '#F5F3FF',
+    },
+    compactImage: {
+        width: '100%',
+        height: '100%',
     },
     compactBody: {
         width: 140,
         minWidth: 0,
+        flex: 1,
+        justifyContent: 'space-between',
+    },
+    compactTextBlock: {
+        width: '100%',
     },
     compactLabel: {
         fontSize: 11,
@@ -556,6 +583,7 @@ const styles = StyleSheet.create({
         minHeight: 40,
     },
     compactRaffle: {
+        marginTop: 'auto',
         flexDirection: 'row',
         alignItems: 'center',
         gap: 6,

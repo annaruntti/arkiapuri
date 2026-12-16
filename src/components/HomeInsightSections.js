@@ -33,6 +33,7 @@ const HomeInsightSections = ({
     onOpenMeal,
     contentPadStyle,
     scrollEdgePadStyle,
+    hideSchedule = false,
 }) => {
     const { isDesktop, responsivePadding, width } = useResponsiveDimensions()
     const hasPlan = todaysMeals.length > 0
@@ -352,7 +353,8 @@ const HomeInsightSections = ({
                 </Band>
             ) : null}
 
-            {scheduleBand}
+            {/* Logged-in users see schedule in the top hero instead */}
+            {!hideSchedule ? scheduleBand : null}
         </View>
     )
 }

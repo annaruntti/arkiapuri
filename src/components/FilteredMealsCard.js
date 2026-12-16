@@ -20,19 +20,32 @@ const FilteredMealsCard = ({
                 onPress={onPress}
                 activeOpacity={0.85}
             >
-                <Image source={image} style={styles.compactImage} />
+                <View style={styles.compactImageWrap}>
+                    <Image
+                        source={image}
+                        style={styles.compactImage}
+                        resizeMode="cover"
+                    />
+                </View>
                 <View style={styles.compactBody}>
-                    <CustomText style={styles.compactTitle} numberOfLines={2}>
-                        {title}
-                    </CustomText>
-                    {subtitle ? (
+                    <View style={styles.compactTextBlock}>
                         <CustomText
-                            style={styles.compactSubtitle}
+                            style={styles.compactTitle}
                             numberOfLines={2}
                         >
-                            {subtitle}
+                            {title}
                         </CustomText>
-                    ) : null}
+                        {subtitle ? (
+                            <CustomText
+                                style={styles.compactSubtitle}
+                                numberOfLines={2}
+                            >
+                                {subtitle}
+                            </CustomText>
+                        ) : (
+                            <View style={styles.compactSubtitleSpacer} />
+                        )}
+                    </View>
                     <View style={styles.compactCta}>
                         <CustomText style={styles.compactCtaText}>
                             {ctaLabel}
@@ -158,6 +171,7 @@ const styles = StyleSheet.create({
     },
     compactCard: {
         width: 168,
+        minHeight: 248,
         backgroundColor: '#FFFFFF',
         borderRadius: 16,
         padding: 14,
@@ -170,23 +184,35 @@ const styles = StyleSheet.create({
         shadowRadius: 6,
         elevation: 2,
         flexShrink: 0,
+        alignSelf: 'stretch',
     },
-    compactImage: {
+    compactImageWrap: {
         width: 140,
-        height: 88,
+        height: 96,
         borderRadius: 12,
         marginBottom: 10,
+        overflow: 'hidden',
         backgroundColor: '#F5F3FF',
+    },
+    compactImage: {
+        width: '100%',
+        height: '100%',
     },
     compactBody: {
         width: 140,
         minWidth: 0,
+        flex: 1,
+        justifyContent: 'space-between',
+    },
+    compactTextBlock: {
+        width: '100%',
     },
     compactTitle: {
         fontSize: 15,
         fontWeight: '700',
         color: '#1f2937',
         marginBottom: 4,
+        minHeight: 40,
     },
     compactSubtitle: {
         fontSize: 12,
@@ -195,7 +221,12 @@ const styles = StyleSheet.create({
         marginBottom: 10,
         minHeight: 32,
     },
+    compactSubtitleSpacer: {
+        minHeight: 32,
+        marginBottom: 10,
+    },
     compactCta: {
+        marginTop: 'auto',
         flexDirection: 'row',
         alignItems: 'center',
         alignSelf: 'flex-start',

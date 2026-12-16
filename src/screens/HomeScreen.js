@@ -10,23 +10,29 @@ import {
 } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
 import CustomText from '../components/CustomText'
-import FilteredMealsCard from '../components/FilteredMealsCard'
 import HomeInsightSections from '../components/HomeInsightSections'
+import HomeLoggedInHero from '../components/HomeLoggedInHero'
 import MealItemDetail from '../components/MealItemDetail'
-import RandomMealCard from '../components/RandomMealCard'
 import ContentContainer from '../components/ContentContainer'
 import ResponsiveLayout from '../components/ResponsiveLayout'
 import useHomeDashboard from '../hooks/useHomeDashboard'
+import { getDietCategories } from '../utils/mealFilters'
 import { useResponsiveDimensions } from '../utils/responsive'
 import { HOME_CARD_IMAGES } from '../constants/images'
+
+const dietIdByName = (name, fallback) =>
+    String(
+        getDietCategories().find((cat) => cat.name === name)?.id ?? fallback
+    )
+
+const KASVIS_DIET_ID = dietIdByName('Kasvisruoka', 15)
+const GLUTEN_FREE_DIET_ID = dietIdByName('Gluteeniton', 11)
 
 const mealImage = HOME_CARD_IMAGES.meals
 const pantryImage = HOME_CARD_IMAGES.pantry
 const shoppingListImage = HOME_CARD_IMAGES.shoppingList
 const readingOrderImage = HOME_CARD_IMAGES.readingOrder
 const recipesImage = HOME_CARD_IMAGES.recipes
-const quickMealsImage = HOME_CARD_IMAGES.quickMeals
-const randomMealImage = HOME_CARD_IMAGES.randomMeal
 
 const staticWavePathData =
     'M0,96L40,112C80,128,160,160,240,186.7C320,213,400,235,480,208C560,181,640,107,720,69.3C800,32,880,32,960,74.7C1040,117,1120,203,1200,229.3C1280,256,1360,224,1400,208L1440,192L1440,320L1400,320C1360,320,1280,320,1200,320C1120,320,1040,320,960,320C880,320,800,320,720,320C640,320,560,320,480,320C400,320,320,320,240,320C160,320,80,320,40,320L0,320Z'
@@ -74,29 +80,52 @@ const NAV_DESTINATIONS = [
 
 const FILTER_SHORTCUTS = [
     {
-        title: 'Helpot & nopeat',
-        subtitle: 'Alle 30 min',
-        image: quickMealsImage,
+        label: 'Helpot & nopeat',
         params: { filterDifficulty: 'easy', filterMaxCookingTime: 30 },
     },
     {
-        title: 'Aamiaiset',
-        subtitle: 'Aloita päivä hyvin',
-        image: mealImage,
-        params: { filterMealType: 'breakfast' },
+        label: 'Nopea aamiainen',
+        params: { filterMealType: 'breakfast', filterMaxCookingTime: 20 },
     },
     {
-        title: 'Jälkiruoat',
-        subtitle: 'Makeat herkut',
-        image: mealImage,
+        label: 'Pikainen lounas',
+        params: { filterMealType: 'lunch', filterMaxCookingTime: 30 },
+    },
+    {
+        label: 'Helppo päivällinen',
+        params: { filterMealType: 'dinner', filterDifficulty: 'easy' },
+    },
+    {
+        label: 'Pääruoat',
+        params: { filterMealType: 'main' },
+    },
+    {
+        label: 'Jälkiruoka',
         params: { filterMealType: 'dessert' },
+    },
+    {
+        label: 'Alle 15 min',
+        params: { filterMaxCookingTime: 15 },
+    },
+    {
+        label: 'Kasvis & nopea',
+        params: {
+            filterDietIds: [KASVIS_DIET_ID],
+            filterMaxCookingTime: 30,
+        },
+    },
+    {
+        label: 'Gluteeniton & nopea',
+        params: {
+            filterDietIds: [GLUTEN_FREE_DIET_ID],
+            filterMaxCookingTime: 30,
+        },
     },
 ]
 
 const HomeScreen = () => {
     const navigation = useNavigation()
-    const { isDesktop, isTablet, responsivePadding } =
-        useResponsiveDimensions()
+    const { isDesktop, isTablet } = useResponsiveDimensions()
     const [selectedMeal, setSelectedMeal] = useState(null)
     const [detailModalVisible, setDetailModalVisible] = useState(false)
     const dashboard = useHomeDashboard()
@@ -128,10 +157,13 @@ const HomeScreen = () => {
         })
     }
 
-    const hero = (
+    const guestHero = (
         <View style={styles.header}>
             <CustomText
-                style={[styles.introTitle, isDesktop && styles.desktopIntroTitle]}
+                style={[
+                    styles.introTitle,
+                    isDesktop && styles.desktopIntroTitle,
+                ]}
             >
                 Tervetuloa käyttämään Arkiapuria!
             </CustomText>
@@ -143,6 +175,18 @@ const HomeScreen = () => {
             </CustomText>
         </View>
     )
+
+    const loggedInHero = (
+        <HomeLoggedInHero
+            navigation={navigation}
+            todaysMeals={dashboard.todaysMeals}
+            nextMealDayLabel={dashboard.nextMealDayLabel}
+            onOpenMeal={handleMealPress}
+            isDesktop={isDesktop}
+        />
+    )
+
+    const hero = dashboard.isLoggedIn ? loggedInHero : guestHero
 
     const mainCards = (
         <View style={[styles.navList, sectionPad]}>
@@ -189,47 +233,29 @@ const HomeScreen = () => {
         </View>
     )
 
-    const shortcutCards = (
-        <>
+    const shortcutTags = (
+        <View style={[styles.shortcutTags, sectionPad]}>
             {FILTER_SHORTCUTS.map((item) => (
-                <FilteredMealsCard
-                    key={item.title}
-                    compact
-                    title={item.title}
-                    subtitle={item.subtitle}
-                    image={item.image}
-                    ctaLabel="Näytä"
+                <TouchableOpacity
+                    key={item.label}
+                    style={styles.shortcutTag}
                     onPress={() => openMealFilter(item.params)}
-                />
+                    activeOpacity={0.85}
+                >
+                    <CustomText style={styles.shortcutTagText}>
+                        {item.label}
+                    </CustomText>
+                </TouchableOpacity>
             ))}
-            <RandomMealCard
-                compact
-                onMealPress={handleMealPress}
-                iconImage={randomMealImage}
-            />
-            <RandomMealCard
-                compact
-                onMealPress={handleMealPress}
-                iconImage={pantryImage}
-                filterByPantry
-            />
-        </>
+        </View>
     )
 
-    // Heading padded; carousel bleeds to the right edge (no right padding).
     const shortcuts = (
         <View style={styles.shortcutsBlock}>
             <CustomText style={[styles.shortcutsHeading, sectionPad]}>
                 Oikotiet aterioihin
             </CustomText>
-            <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                style={styles.horizontalScroll}
-                contentContainerStyle={[styles.horizontalRow, scrollEdgePad]}
-            >
-                {shortcutCards}
-            </ScrollView>
+            {shortcutTags}
         </View>
     )
 
@@ -248,6 +274,7 @@ const HomeScreen = () => {
             onOpenMeal={handleMealPress}
             contentPadStyle={sectionPad}
             scrollEdgePadStyle={scrollEdgePad}
+            hideSchedule={dashboard.isLoggedIn}
         />
     )
 
@@ -302,31 +329,35 @@ const HomeScreen = () => {
                         >
                             {mainCards}
                         </ContentContainer>
-                        <View style={styles.desktopShortcutsWrap}>
-                            <ContentContainer
-                                maxWidth={760}
-                                insetTop={false}
-                                style={styles.desktopColumn}
-                            >
+                        <ContentContainer
+                            maxWidth={760}
+                            insetTop={false}
+                            style={styles.desktopColumn}
+                        >
+                            <View style={styles.desktopShortcutsWrap}>
                                 <CustomText style={styles.shortcutsHeading}>
                                     Oikotiet aterioihin
                                 </CustomText>
-                            </ContentContainer>
-                            <ScrollView
-                                horizontal
-                                showsHorizontalScrollIndicator={false}
-                                style={styles.horizontalScroll}
-                                contentContainerStyle={[
-                                    styles.horizontalRow,
-                                    {
-                                        paddingLeft: responsivePadding,
-                                        paddingRight: 16,
-                                    },
-                                ]}
-                            >
-                                {shortcutCards}
-                            </ScrollView>
-                        </View>
+                                <View style={styles.shortcutTags}>
+                                    {FILTER_SHORTCUTS.map((item) => (
+                                        <TouchableOpacity
+                                            key={item.label}
+                                            style={styles.shortcutTag}
+                                            onPress={() =>
+                                                openMealFilter(item.params)
+                                            }
+                                            activeOpacity={0.85}
+                                        >
+                                            <CustomText
+                                                style={styles.shortcutTagText}
+                                            >
+                                                {item.label}
+                                            </CustomText>
+                                        </TouchableOpacity>
+                                    ))}
+                                </View>
+                            </View>
+                        </ContentContainer>
                     </LinearGradient>
 
                     {insights}
@@ -630,14 +661,23 @@ const styles = StyleSheet.create({
         color: '#1f2937',
         marginBottom: 12,
     },
-    horizontalScroll: {
+    shortcutTags: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap: 8,
         width: '100%',
-        alignSelf: 'stretch',
     },
-    horizontalRow: {
-        paddingBottom: 8,
-        paddingRight: 0,
-        alignItems: 'flex-start',
-        flexGrow: 0,
+    shortcutTag: {
+        backgroundColor: 'rgba(255,255,255,0.92)',
+        paddingHorizontal: 14,
+        paddingVertical: 9,
+        borderRadius: 20,
+        borderWidth: 1,
+        borderColor: 'rgba(88,68,187,0.18)',
+    },
+    shortcutTagText: {
+        fontSize: 14,
+        fontWeight: '600',
+        color: '#3B2F7A',
     },
 })

@@ -39,6 +39,18 @@ import {
 import { groupMealsByCategory } from '../utils/mealGrouping'
 import storage from '../utils/storage'
 
+const normalizeDietIds = (value) => {
+    if (value == null || value === '') return []
+    const list = Array.isArray(value) ? value : [value]
+    return [
+        ...new Set(
+            list
+                .map((id) => String(id).trim())
+                .filter((id) => id.length > 0)
+        ),
+    ]
+}
+
 const MealsScreen = ({ route, navigation }) => {
     const { isDesktop } = useResponsiveDimensions()
     const [modalVisible, setModalVisible] = useState(false)
@@ -80,6 +92,13 @@ const MealsScreen = ({ route, navigation }) => {
         route.params.filterMealType !== undefined
             ? route.params.filterMealType
             : undefined
+    const filterDietIds = normalizeDietIds(route?.params?.filterDietIds)
+
+    // Keep diet chips in sync with navigation shortcuts (e.g. “Kasvis & nopea”).
+    useEffect(() => {
+        setSelectedDietFilters(filterDietIds)
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- sync on param identity
+    }, [filterDietIds.join('|')])
 
     // Clear navigation filters
     const clearNavigationFilters = () => {
@@ -87,10 +106,12 @@ const MealsScreen = ({ route, navigation }) => {
             filterDifficulty: undefined,
             filterMaxCookingTime: undefined,
             filterMealType: undefined,
+            filterDietIds: undefined,
         })
         setSelectedDifficultyFilter(null)
         setSelectedCookingTimeFilter(null)
         setSelectedMealTypeFilter(null)
+        setSelectedDietFilters([])
     }
 
     // Get diet categories from categories.json
@@ -350,6 +371,7 @@ const MealsScreen = ({ route, navigation }) => {
     const groupedMeals = groupMealsByCategory(sortedMeals)
     const hasActiveFilters =
         selectedDietFilters.length > 0 ||
+        filterDietIds.length > 0 ||
         selectedDifficultyFilter ||
         selectedCookingTimeFilter ||
         selectedMealTypeFilter ||

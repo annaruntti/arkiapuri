@@ -53,6 +53,8 @@ const MealsFilterChrome = ({
             filterMaxCookingTime={filterMaxCookingTime}
             selectedCookingTimeFilter={selectedCookingTimeFilter}
             filterMealType={activeMealTypeFilter}
+            selectedDietFilters={selectedDietFilters}
+            dietCategories={dietCategories}
             onClear={onClearNavigationFilters}
         />
         <ListStatsRow

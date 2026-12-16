@@ -29,19 +29,25 @@ const STEPS = [
         title: 'Helpompi arki',
         IconComponent: Feather,
         icon: 'home',
-        body: 'Arkiapuri kokoaa ateriat, pentterin, ostoslistat ja lukujärjestyksen yhteen paikkaan. Näin arjen ruokahuolto sujuu helpommin ja ruokahävikki vähenee.',
+        body: 'Arkiapuri kokoaa ateriat, reseptikirjan, pentterin, ostoslistat ja lukujärjestyksen yhteen paikkaan. Näin arjen ruokahuolto sujuu helpommin ja ruokahävikki vähenee.',
     },
     {
         title: 'Ateriat',
         IconComponent: MaterialIcons,
         icon: 'restaurant',
-        body: 'Selaa ja luo aterioita ja reseptejä. Puuttuvat ainekset voit lisätä suoraan ostoslistalle. Aterioita luodessasi, voit lisätä niille suunnitellut valmistus- ja syöntipäivät, jolloin ne sirtyvät suoraa lukujärjestykseesi.',
+        body: 'Selaa ja luo omia aterioita. Puuttuvat ainekset voit lisätä suoraan ostoslistalle. Aterioita luodessasi voit lisätä niille suunnitellut valmistus- ja syöntipäivät, jolloin ne siirtyvät suoraan lukujärjestykseesi.',
+    },
+    {
+        title: 'Reseptit',
+        IconComponent: MaterialIcons,
+        icon: 'menu-book',
+        body: 'Selaa Arkiapurin yhteistä reseptikirjaa. Voit avata ohjeita kirjautumatta ja tallentaa kiinnostavia reseptejä omiin aterioihisi, kun sinulla on tili.',
     },
     {
         title: 'Pentteri',
         IconComponent: AntDesign,
         icon: 'database',
-        body: 'Pentteri on virtuaalinen ruokavarastosi: jääkaappi, pakastin ja kuivakaappi. Skannaa pentteri ottamalla kuva kaapista, jolloin tekoäly ehdottaa näkemiään tuotteita. Voit myös lisätä tuotteita yksi kerrallaan.',
+        body: 'Pentteri on virtuaalinen ruokavarastosi: jääkaappi, pakastin, kuivakaappi tai mikä vain paikka, missä säilytät elintarvikkeitasi. Skannaa pentteri ottamalla kuva kaapista, jolloin tekoäly ehdottaa näkemiään tuotteita. Voit myös lisätä tuotteita yksi kerrallaan.',
     },
     {
         title: 'Ostoslista',
@@ -56,10 +62,10 @@ const STEPS = [
         body: 'Lukujärjestyksessä näet viikko- ja kuukausikalenterin. Voit lisätä aterioita lukujärjestykseesi, jotta näet selkeän suunnitelman siitä, mitä aterioita olet suunnitellut valmistaa ja syödä.',
     },
     {
-        title: 'Kokeile ilman tunnusta',
+        title: 'Kirjaudu tai kokeile ilman tunnusta',
         IconComponent: Feather,
         icon: 'user',
-        body: 'Voit kokeilla sovellusta kirjautumatta. Muutokset eivät tallennu pysyvästi ilman käyttäjätiliä.',
+        body: 'Voit kokeilla sovellusta kirjautumatta. Muutokset eivät tallennu pysyvästi ilman käyttäjätiliä. Käyttääksesi Arkiapuria osana arkeasi, luo käyttäjätunnus helposti ja nopeasti.',
         isLast: true,
     },
 ]

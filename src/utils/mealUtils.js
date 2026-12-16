@@ -70,6 +70,9 @@ export const parseMealRoles = (raw, fallback = ['other']) => {
 }
 
 export const getMealRoleText = (role) => {
+    if (String(role || '').toLowerCase() === 'main') {
+        return 'Pääruoat'
+    }
     const [first] = parseMealRoles(role, [])
     if (!first) return 'Ei määritelty'
     return mealRoles[first.toLowerCase()] || first
