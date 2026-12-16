@@ -289,28 +289,29 @@ const HomeInsightSections = ({
             {!isLoggedIn ? (
                 <Band style={styles.guestBand}>
                     <CustomText style={styles.guestHeading}>
-                        Tallenna arki kaikille laitteille
+                        Käytä Arkiapuria osana arkeasi
                     </CustomText>
                     <CustomText style={styles.guestBody}>
                         Luo tili, jotta voit synkata ateriat, pentterin ja
-                        ostoslistat — sekä tallentaa reseptikirjan ohjeita omiin
+                        ostoslistat, sekä tallentaa reseptikirjan ohjeita omiin
                         aterioihisi.
                     </CustomText>
                     <View style={styles.guestActions}>
                         <Button
-                            title="Luo käyttäjätunnus"
+                            title="Kirjaudu sisään"
+                            type="PRIMARY"
                             onPress={() =>
-                                openAuthScreen(navigation, 'Luo tunnus', {
+                                openAuthScreen(navigation, 'Kirjaudu sisään', {
                                     fromPrompt: true,
                                 })
                             }
                             style={buttonStyles.contentButton}
                         />
                         <Button
-                            title="Kirjaudu sisään"
+                            title="Luo käyttäjätunnus"
                             type="SECONDARY"
                             onPress={() =>
-                                openAuthScreen(navigation, 'Kirjaudu sisään', {
+                                openAuthScreen(navigation, 'Luo tunnus', {
                                     fromPrompt: true,
                                 })
                             }
@@ -410,7 +411,7 @@ const styles = StyleSheet.create({
         color: '#0f766e',
     },
     emptyCard: {
-        backgroundColor: 'rgba(255,255,255,0.92)',
+        backgroundColor: '#fff',
         borderRadius: 14,
         padding: 16,
         gap: 8,
@@ -557,7 +558,7 @@ const styles = StyleSheet.create({
     guestHeading: {
         fontSize: 18,
         fontWeight: '700',
-        color: '#5844BB',
+        color: '#000',
         marginBottom: 8,
     },
     guestBody: {

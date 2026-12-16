@@ -263,7 +263,7 @@ const ProfileScreen = () => {
                                     />
                                     <Button
                                         title="Luo käyttäjätunnus"
-                                        type="TERTIARY"
+                                        type="SECONDARY"
                                         fullWidth={!isTablet}
                                         style={[
                                             styles.lastActionButton,

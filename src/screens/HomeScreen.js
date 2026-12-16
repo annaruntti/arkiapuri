@@ -481,8 +481,9 @@ const styles = StyleSheet.create({
     desktopIntroTitle: {
         fontSize: 32,
         textAlign: 'left',
-        marginBottom: 8,
+        marginBottom: 15,
         paddingTop: 0,
+        marginRight: 'auto',
     },
     desktopIntroText: {
         fontSize: 21,
